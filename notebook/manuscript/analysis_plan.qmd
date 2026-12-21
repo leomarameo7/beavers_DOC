@@ -801,31 +801,62 @@ if (have_sens) {
 
 ## B. Unmeasured confounding of the mediator → DOC paths
 
-How strong would an unobserved common cause of a producer and downstream DOC have to be to erase the producer's effect? Following @cinelli2020 as implemented in `sensemakr`, the outcome equation is fitted as a linear model on the 16 producer streams (the only rows with the producers; water residence time is absent there and cannot be included), with solar radiation as the benchmark covariate: the contour plots show the adjusted effect for every combination of confounder strength (its partial R² with the treatment and with the outcome), and the marks show a confounder as strong as one, two and three times solar radiation. The **robustness value** is the strength (partial R² with both) at which the effect reaches zero.
+How strong would an unobserved common cause of a producer and downstream DOC have to be to erase the producer's effect? The outcome equation is fitted as a **Bayesian** linear model on the 16 producer streams (the only rows with the producers; water residence time is absent there and cannot be included), twice: with weakly informative priors (what the 16 samplings say on their own) and with the SCM's literature-based priors on the producer paths. The omitted-variable-bias formulas of @cinelli2020 are then applied **to every posterior draw**: a confounder as strong as one, two and three times solar radiation (the benchmark covariate) shifts each draw by the implied bias, giving the posterior distribution of the confounder-adjusted effect. Partial R² values are computed from posterior means and SDs ($t = \bar\gamma/\mathrm{sd}(\gamma)$, $R^2 = t^2/(t^2 + \mathrm{df})$), and the **robustness value** is the confounder strength (equal partial R² with the producer and with downstream DOC) at which the effect reaches zero. No ordinary-least-squares fit is used.
 
 ```{r fig-sensemakr}
-#| fig-height: 4
-#| fig-cap: "**Robustness of each producer → downstream DOC path to an unmeasured confounder.** Contours: the adjusted effect of the producer on downstream DOC for a confounder with the given partial R² with the producer (x) and with downstream DOC (y); the triangle is the unadjusted estimate; the red marks are confounders 1×, 2× and 3× as strong as solar radiation. Linear outcome equation on the 16 producer streams (summer). Note that this linear fit does not carry the priors, the measurement error or the water-residence-time path of the SCM — it is the sensitivity of the raw 16-stream relationship."
-library(sensemakr)
-dl <- m6 |> filter(!is.na(plankton_abun_z)) |> select(DOC_out, DOC_input, macrophy_abun_z, plankton_abun_z, cover_litter_z, solar_z)
-lmo <- lm(DOC_out ~ DOC_input + macrophy_abun_z + plankton_abun_z + cover_litter_z + solar_z, data = dl)
+#| fig-height: 4.2
+#| fig-cap: "**Robustness of each producer → downstream DOC path to an unmeasured confounder (Bayesian).** Posterior mean and 95% credible interval of the producer effect on downstream DOC, unadjusted and adjusted for a confounder 1×, 2× and 3× as strong as solar radiation, under weakly informative priors (grey) and under the SCM's literature-based priors (blue). Bayesian linear outcome equation on the 16 producer streams (summer); the confounding bias of Cinelli and Hazlett is applied to each posterior draw."
+dl <- m6 |> filter(!is.na(plankton_abun_z)) |>
+  select(DOC_out, DOC_input, macrophy_abun_z, plankton_abun_z, cover_litter_z, solar_z) |> na.omit()
+dof_s <- nrow(dl) - 6                                   # 16 streams - 6 coefficients
+f_sens <- bf(DOC_out ~ 1 + DOC_input + macrophy_abun_z + plankton_abun_z + cover_litter_z + solar_z)
+pr_w <- c(prior(normal(0, 5), class = "Intercept"), prior(normal(0, 1), class = "b"), prior(student_t(3, 0, 2.5), class = "sigma"))
+pr_s <- c(pr_w, prior(normal(1, 0.3), class = "b", coef = "DOC_input"),
+          prior(normal(0.2, 0.075), class = "b", coef = "macrophy_abun_z"), prior(normal(0.2, 0.075), class = "b", coef = "plankton_abun_z"),
+          prior(normal(0.2, 0.075), class = "b", coef = "cover_litter_z"))
+fit_s <- function(f, pr, tag) brm(f, data = dl, family = gaussian(), prior = pr, chains = 4, iter = 4000, warmup = 1500,
+  seed = 7, backend = "rstan", refresh = 0, file = here("results", "models_fit", tag))
+sens_fits <- list(weak = fit_s(f_sens, pr_w, "sens_bayes_weak"), scm = fit_s(f_sens, pr_s, "sens_bayes_scm"))
 paths <- c(macrophy_abun_z = "macrophytes", plankton_abun_z = "phytoplankton", cover_litter_z = "soil litter cover")
-rv <- sapply(names(paths), function(tr) { s <- sensemakr(lmo, treatment = tr, benchmark_covariates = "solar_z", kd = 1:3)
-  c(est = s$sensitivity_stats$estimate, rv = s$sensitivity_stats$rv_q, r2 = s$sensitivity_stats$r2yd.x, r2_solar = s$bounds$r2dz.x[1]) })
-draw_sm <- function() { par(mfrow = c(1, 3), mar = c(4, 4, 3, 1))
-  for (tr in names(paths)) { s <- sensemakr(lmo, treatment = tr, benchmark_covariates = "solar_z", kd = 1:3)
-    ovb_contour_plot(s, sensitivity.of = "estimate", main = paths[tr]) } }
-png(here("overleaf", "supplementary", "figures", "media", "figS12_sensemakr.png"), width = 9, height = 4, units = "in", res = 300); draw_sm(); invisible(dev.off())
-draw_sm()
+# treatment equations (each producer on the other covariates) for the partial R2 of solar radiation with the producer
+treat_fits <- setNames(lapply(names(paths), function(d) fit_s(
+  bf(as.formula(paste(d, "~ 1 +", paste(setdiff(c("DOC_input", names(paths), "solar_z"), d), collapse = " + ")))),
+  pr_w, paste0("sens_treat_", d))), names(paths))
+r2_t  <- function(t, dof) t^2 / (t^2 + dof)                                        # partial R2 from t
+rv_q  <- function(t, dof) { f <- abs(t) / sqrt(dof); 0.5 * (sqrt(f^4 + 4 * f^2) - f^2) }   # robustness value
+bias_ovb <- function(se, dof, r2dz, r2yz) se * sqrt(dof * r2yz * r2dz / (1 - r2dz))
+bound_k <- function(r2dxj, r2yxj, k) { r2dz <- k * r2dxj / (1 - r2dxj)                # k x solar (Cinelli & Hazlett)
+  r2zxj <- k * r2dxj^2 / ((1 - k * r2dxj) * (1 - r2dxj))
+  c(r2dz = r2dz, r2yz = min(1, ((sqrt(k) + sqrt(r2zxj)) / sqrt(1 - r2zxj))^2 * (r2yxj / (1 - r2yxj)))) }
+sens_tab <- map_dfr(names(sens_fits), function(ps) {
+  dr <- as_draws_df(sens_fits[[ps]]); r2y <- r2_t(mean(dr$b_solar_z) / sd(dr$b_solar_z), dof_s)
+  map_dfr(names(paths), function(d) {
+    g <- dr[[paste0("b_", d)]]; se <- sd(g); dt <- as_draws_df(treat_fits[[d]])
+    r2d <- r2_t(mean(dt$b_solar_z) / sd(dt$b_solar_z), dof_s)
+    map_dfr(0:3, function(k) {
+      adj <- if (k == 0) g else { b <- bound_k(r2d, r2y, k); sign(g) * (abs(g) - bias_ovb(se, dof_s, b["r2dz"], b["r2yz"])) }
+      tibble(prior = ps, producer = paths[d], k = k, mean = mean(adj), lo = quantile(adj, .025), hi = quantile(adj, .975),
+             p_pos = mean(adj > 0), rv = rv_q(mean(g) / se, dof_s), r2d_solar = r2d, r2y_solar = r2y) }) }) })
+p_sens <- sens_tab |> mutate(scen = factor(ifelse(k == 0, "unadjusted", paste0(k, "× solar")), levels = rev(c("unadjusted", "1× solar", "2× solar", "3× solar"))),
+                             prior = factor(prior, c("weak", "scm"), c("weakly informative priors", "SCM priors")),
+                             producer = factor(producer, paths)) |>
+  ggplot(aes(x = mean, y = scen, colour = prior)) + geom_vline(xintercept = 0, colour = "grey50", linetype = "dashed") +
+  geom_pointrange(aes(xmin = lo, xmax = hi), position = position_dodge(width = 0.5), size = 0.35) + facet_wrap(~ producer, nrow = 1) +
+  scale_colour_manual(values = c("grey45", "#3B9AD1"), name = NULL) +
+  scale_x_continuous(breaks = c(-0.5, 0, 0.5)) +
+  labs(x = "Effect on downstream DOC (mg/L per SD)", y = NULL) + theme_bw(base_size = 12) + theme(legend.position = "bottom", panel.spacing = unit(1.2, "lines"))
+ggsave(here("overleaf", "supplementary", "figures", "media", "figS12_sensemakr.png"), p_sens, width = 9, height = 4.2, dpi = 300, bg = "white")
+sens_sum <- function(ps, d, k = 0, col = "mean") sens_tab |> filter(prior == ps, producer == paths[d], k == !!k) |> pull(col)
+p_sens
 ```
 
 ::: {.callout-important}
 ## Conclusions — B. Unmeasured confounding
 
--   **The raw 16-stream relationship is not the SCM's.** In the linear outcome equation the estimates are `r sprintf("%.2f", rv["est","macrophy_abun_z"])` (macrophytes), `r sprintf("%.2f", rv["est","plankton_abun_z"])` (phytoplankton) and `r sprintf("%.2f", rv["est","cover_litter_z"])` (litter), against `r sprintf("+%.2f", gme(tO,"bsp_DOCout_mimacrophy_abun_z")$mean)`, `r sprintf("+%.2f", gme(tO,"bsp_DOCout_miplankton_abun_z")$mean)` and `r sprintf("+%.2f", gme(tO,"bsp_DOCout_micover_litter_z")$mean)` in the SCM. The SCM's positive producer effects are therefore carried substantially by the informative priors (Normal(0.2, 0.075) on each producer path) and by the hierarchical structure, not by these 16 samplings alone. This is the single most important sensitivity result of the section, and it is confirmed by the prior-sensitivity fits in D.
--   **Robustness values** (strength a confounder needs to erase the raw effect): macrophytes `r sprintf("%.2f", rv["rv","macrophy_abun_z"])`, litter `r sprintf("%.2f", rv["rv","cover_litter_z"])`, phytoplankton `r sprintf("%.2f", rv["rv","plankton_abun_z"])`; solar radiation, the strongest measured covariate, explains only `r sprintf("%.0f%%", 100 * rv["r2_solar","macrophy_abun_z"])`–`r sprintf("%.0f%%", 100 * max(rv["r2_solar",]))` of the residual variance of any producer, so a confounder several times stronger than solar would be needed to remove the macrophyte or litter relationship, and almost none to remove the phytoplankton one.
+-   **The 16 samplings on their own do not give the SCM's producer effects.** With weakly informative priors the posterior means are `r sprintf("%.2f", sens_sum("weak","macrophy_abun_z"))` (macrophytes), `r sprintf("%.2f", sens_sum("weak","plankton_abun_z"))` (phytoplankton) and `r sprintf("%.2f", sens_sum("weak","cover_litter_z"))` (litter), all with 95% intervals spanning zero; with the SCM priors they are `r sprintf("%.2f", sens_sum("scm","macrophy_abun_z"))`, `r sprintf("%.2f", sens_sum("scm","plankton_abun_z"))` and `r sprintf("%.2f", sens_sum("scm","cover_litter_z"))`. The positive producer effects are carried by the literature-based priors.
+-   **Confounding as strong as solar radiation changes almost nothing:** solar radiation explains `r sprintf("%.1f", 100*sens_tab$r2y_solar[1])`% of the residual variance of downstream DOC, so even a confounder three times as strong shifts each estimate by at most a few hundredths. **Robustness values** (weak priors): macrophytes `r sprintf("%.2f", sens_sum("weak","macrophy_abun_z",col="rv"))`, litter `r sprintf("%.2f", sens_sum("weak","cover_litter_z",col="rv"))`, phytoplankton `r sprintf("%.2f", sens_sum("weak","plankton_abun_z",col="rv"))`.
 -   **Water residence time cannot be assessed** this way: it was never measured at a producer stream.
--   **What the manuscript should say:** the producer → DOC paths are consistent with the literature-based priors and are not overturned by plausible confounding, but with 16 summer samplings they are prior-informed estimates rather than data-driven ones; the Methods should state the prior for each path and D should be cited.
+-   **What the manuscript should say:** the producer → DOC paths are consistent with the literature-based priors and are not overturned by plausible confounding, but with 16 summer samplings they are prior-informed estimates rather than data-driven ones.
 :::
 
 ## C. Falsification tests and a placebo outcome
