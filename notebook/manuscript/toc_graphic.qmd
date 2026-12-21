@@ -19,7 +19,7 @@ execute:
 
 ES&T requires a TOC/abstract graphic for Research Articles: at most **3.25 × 1.75 in**, sans-serif text no smaller than 6 pt. This notebook draws it reproducibly, in the layout of recent ES&T TOC graphics (concept on top, evidence below, one take-away line):
 
-- **banner**: the causal chain found in the paper (dams → slower water → more algae → DOC), with the beaver illustration (© Sarah Edmonds Illustration, credited in the graphic and in Figure S2);
+- **banner**: the causal chain found in the paper (dams → slower water → more algae → DOC), with a beaver photo (Mark Giuliucci, Flickr, CC BY-NC 2.0, credited in the graphic; `images/beaver_photo_giuliucci.jpg`);
 - **left**: posterior predictive distribution of ΔDOC for a single sampling, summer and winter (the Figure 2 model, `results/models_fit/doc_raw_student.rds`);
 - **right**: the 158 streams on the map of Switzerland, coloured by their summer outcome (posterior P > 0.90 that the pond adds or removes DOC; `results/concentrations_thin.rds`, as in Figure 4b).
 
@@ -58,9 +58,9 @@ count(streams, class)
 dem <- rast(here("data", "elevation", "CHE_elv_msk.tif"))
 ch  <- as.polygons(ifel(is.na(dem), NA, 1))
 
-# (4) beaver illustration (c) Sarah Edmonds Illustration, cropped from Figure S8
-img <- png::readPNG(here("overleaf", "supplementary", "figures", "media", "figS8_dag_connectivity_alt.png"))
-beaver <- grid::rasterGrob(img[537:676, 36:218, ], interpolate = TRUE)
+# (4) beaver photo (Mark Giuliucci, Flickr, CC BY-NC 2.0; images/beaver_photo_giuliucci.jpg), cropped to the beaver
+img <- jpeg::readJPEG(here("images", "beaver_photo_giuliucci.jpg"))
+beaver <- grid::rasterGrob(img[455:765, 720:1360, ], interpolate = TRUE)
 ```
 
 ## The graphic
@@ -70,13 +70,13 @@ beaver <- grid::rasterGrob(img[537:676, 36:218, ], interpolate = TRUE)
 #| fig-height: 1.75
 #| fig-dpi: 300
 # ---- banner: beaver + causal chain --------------------------------------------------------------
-chain <- tibble(x = c(1.3, 2.75, 4.2, 5.45), lab = c("dams", "slow water", "algae", "DOC ±"),
+chain <- tibble(x = c(2.5, 3.7, 4.88, 5.76), lab = c("dams", "slow water", "algae", "DOC ±"),
                 col = c("#E07B00", "#2B6CB0", "#2E8B3E", "#C2185B"))
 p_ban <- ggplot() +
-  annotation_custom(beaver, xmin = -0.05, xmax = 0.75, ymin = -0.6, ymax = 0.6) +
+  annotation_custom(beaver, xmin = 0, xmax = 2.05, ymin = -0.66, ymax = 0.66) +
   geom_label(data = chain, aes(x, 0, label = lab, colour = col), size = 7 * pt, fontface = "bold",
              label.size = 0.35, label.r = unit(0.12, "lines"), label.padding = unit(0.14, "lines"), fill = "white") +
-  annotate("segment", x = chain$x[-4] + c(0.32, 0.55, 0.32), xend = chain$x[-1] - c(0.55, 0.32, 0.38), y = 0, yend = 0, colour = "grey40",
+  annotate("segment", x = chain$x[-4] + c(0.3, 0.56, 0.32), xend = chain$x[-1] - c(0.57, 0.33, 0.33), y = 0, yend = 0, colour = "grey40",
            linewidth = 0.4, arrow = arrow(length = unit(0.035, "in"), type = "closed")) +
   scale_colour_identity() + coord_cartesian(xlim = c(0, 6.1), ylim = c(-0.5, 0.5), expand = FALSE, clip = "off") +
   theme_void()
@@ -112,7 +112,7 @@ p_map <- ggplot() +
 # ---- assemble --------------------------------------------------------------------------------------
 toc <- (p_ban / (p_den | p_map) + plot_layout(heights = c(0.42, 1))) +
   plot_annotation(caption = "Same dams, opposite outcomes: ponds add or remove DOC",
-                  subtitle = "Beaver illustration © Sarah Edmonds Illustration",
+                  subtitle = "Photo: Mark Giuliucci, Flickr, CC BY-NC 2.0",
                   theme = theme(plot.caption = element_text(size = 7, face = "bold", hjust = 0.5, margin = margin(t = 2)),
                                 plot.subtitle = element_text(size = 6, colour = "grey40", hjust = 1, margin = margin(b = 0)),
                                 plot.margin = margin(2, 4, 2, 4), plot.background = element_rect(fill = "white", colour = NA)))

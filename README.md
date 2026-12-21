@@ -144,7 +144,7 @@ controls, the connectivity model) are cached the same way.
 | 2. Direction of ΔDOC (posterior predictive, by season) | `Figure_2a.png` | `analysis_plan.qmd` (3, Q1) | `m6.csv` (the model is fitted in the chunk) |
 | 3. Structural causal model of downstream DOC | `figure4_v1.png` | `analysis_plan.qmd` (4, Q2) | `results/me_refits.rds` (`me_refits.R`) |
 | 4. Relative response *R<sub>s</sub>* and seasonal gain *G* | `figure3_v2.png` | `analysis_plan.qmd` (5, Q3) | `results/concentrations_thin.rds` (`concentrations_fit.qmd`) |
-| TOC graphic (ES&T table of contents) | `toc_graphic.png` (in `main.tex`), `toc_graphic.tif` (upload to ACS) | `toc_graphic.qmd` | `doc_raw_student.rds` (Figure 2 model), `results/concentrations_thin.rds`, `data/elevation/`, beaver illustration (© Sarah Edmonds Illustration) cropped from SI Figure S8 |
+| TOC graphic (ES&T table of contents) | `toc_graphic.png` (in `main.tex`), `toc_graphic.tif` (upload to ACS) | `toc_graphic.qmd` | `doc_raw_student.rds` (Figure 2 model), `results/concentrations_thin.rds`, `data/elevation/`, beaver photo `images/beaver_photo_giuliucci.jpg` (Mark Giuliucci, Flickr, CC BY-NC 2.0) |
 
 ### Supporting-information figures and tables
 
