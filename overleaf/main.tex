@@ -48,7 +48,7 @@
 
 \clearpage
 \noindent\textbf{Abstract}\par\smallskip
-\noindent Beavers are returning to European rivers, yet we do not know how their dams change dissolved organic carbon (DOC), the carbon that fuels aquatic food webs and forms harmful byproducts with disinfectants in drinking-water treatment. Earlier studies, mostly conducted at individual sites only, showed uncertainty on whether beaver ponds add or remove DOC. We sampled water upstream and downstream of beaver ponds in 180 Swiss streams in winter and summer, and used causal Bayesian modelling, which tests cause-and-effect pathways under uncertainty, to ask when and why ponds change DOC. The mean change was 0.14 mg/L in summer and 0.00 mg/L in winter, below the 0.5 mg/L we considered ecologically relevant, but 12--16\% of samplings showed an increase and 9--12\% a decrease larger than this. More dams increased water residence time, longer residence time increased phytoplankton abundance, and more phytoplankton increased downstream DOC. In summer, beaver ponds added DOC equal to 21\% of the seasonal DOC budget that streams receive from upstream; in winter, no net change. Beaver ponds therefore act as control points that add or remove DOC depending on local conditions, not as uniform sources or sinks. This helps managers anticipate where beaver recolonization will alter DOC and water quality.\par\medskip
+\noindent Beavers are returning to European rivers, yet we do not know how their dams change dissolved organic carbon (DOC), the carbon that fuels aquatic food webs and forms harmful byproducts with disinfectants in drinking-water treatment. Earlier studies, mostly at single sites, disagreed on whether beaver ponds add or remove DOC. We sampled water upstream and downstream of beaver ponds in 180 Swiss streams in winter and summer, and used causal Bayesian modelling to ask when and why ponds change DOC. The mean change was 0.14 mg/L in summer and 0.00 mg/L in winter, below the 0.5 mg/L we considered ecologically relevant, but 12--16\% of samplings showed an increase and 9--12\% a decrease larger than this. More dams increased water residence time, longer residence time increased phytoplankton abundance, and more phytoplankton increased downstream DOC. In summer, beaver ponds added DOC equal to 21\% of the seasonal DOC budget that streams receive from upstream; in winter, no net change. Beaver ponds therefore act as control points that add or remove DOC depending on local conditions, not as uniform sources or sinks. This helps managers anticipate where beaver recolonization will alter DOC and water quality.\par\medskip
 \noindent\textbf{Keywords:} Castor, dam, freshwater, DOC, causal inference, primary producers, hydrology, water quality
 \clearpage
 
@@ -62,7 +62,7 @@ Reviews report that beaver ponds increase DOC in most, but not all, cases, and t
 
 Here, we quantify how beaver engineering changes DOC in 180 Swiss streams sampled upstream and downstream of beaver ponds, using a national dataset and a causal modelling framework. We ask three questions: (1) \emph{Direction}: does beaver engineering consistently increase or decrease DOC downstream of the beaver pond compared with upstream? (2) \emph{Drivers}: are beaver-induced changes in hydrology more important for  changes in DOC than the abundance of primary-producers? (3) \emph{Magnitude}: how large is the DOC change across a beaver-engineered stream relative to the seasonal DOC difference the stream already receives from upstream, and does it reinforce, dampen or reverse that difference? We expected beaver engineering to affect DOC indirectly, by extending water residence time which in turn favours primary producer abundance \cite{nummi2018,johnston2017}. We also expect the beaver engineering effects to be stronger in summer, when light availability and water temperatures are higher, compared to the winter months \cite{mulholland1997}. Because ponds can both produce and remove DOC, we expected the direction of change to differ among streams. Our results will reveal where and when beaver recolonization is expected to change DOC and water quality.
 
-\section{Methods}
+\section{Materials and Methods}
 
 \subsection{Study sites and sampling}
 
@@ -151,13 +151,13 @@ Because the direction of DOC change differs among streams, beaver recolonization
 
 \backmatter
 
+\bmhead{Supporting Information}
+
+Study design, sampling and laboratory methods; derivation of hydrological, beaver-engineering and primary-producer variables; specification, priors and posterior distributions of the direction, structural causal and magnitude models; residual and posterior predictive checks; sensitivity analyses to the causal structure, lateral stream--wetland connectivity, unmeasured confounding, falsification tests, priors and spatial autocorrelation; causal knowledge analysis (Figures S1--S14, Tables S1--S2) (PDF)
+
 \bmhead{Data and code availability}
 
 We confirm that all codes for data processing, including the processed data, main analyses, and supplemental analyses, are available on the GitHub repository \url{https://github.com/leomarameo7/beavers_DOC}.
-
-\bmhead{Acknowledgments}
-
-We thank all the volunteers who collected water samples. We thank Marta Reyes, Denise Freudemann and the central laboratory of the Swiss Federal Institute for Aquatic Ecology (Eawag) for subsequent laboratory analysis of DOC concentrations. We thank the ETH Board for financing the study as part of the Blue-\-Green Initiative. Finally, we would like to thank the Federal Office for the Environment FOEN for the financial support of the research project, which was the basis for the selection of beaver territories for this study.
 
 \bmhead{Author contributions}
  conceptualization: Leonardo Capitani, Joshua R. Larsen, Matthew Dennis, Lukas Hallberg, Annegret Larsen, Valentin Moser, Francesco Pomati, Anita C. Risch; data collection and curation: Christof Angst, Kaspar Berger, Steffen Boch, Matthew Dennis, Annegret Larsen, Joshua Larsen, Bettina Schaefli, Natalie Ceperley, Silvan Minnig, Valentin Moser, Massimiliano Zappa, Francesco Pomati, Anita C. Risch; formal and statistical analysis: Leonardo Capitani, Joshua R. Larsen; visualization: Leonardo Capitani; writing---original draft: Leonardo Capitani; writing---review and editing: all authors.
@@ -166,12 +166,9 @@ We thank all the volunteers who collected water samples. We thank Marta Reyes, D
 
 The study was funded by ETH Board through the Blue-Green Biodiversity (BGB) Initiative (2021--2024) and by the Swiss Federal Office for the Environment (FOEN). L.C.\ was co-financed by the grant ``SeeWandel-Climate: Modelling the consequences of climate change and neobiota for Lake Constance'' within the framework of the Interreg VI programme ``Alpenrhein-Bodensee-Hochrhein (Germany/Austria/Switzerland/Liechtenstein)'', whose funds are provided by the European Regional Development Fund as well as the Swiss cantons.
 
-\bmhead{Conflict of interest statement}
+\bmhead{Acknowledgment}
 
-We declare no conflict of interest.
-
-\bmhead{Supporting Information}
-The Supporting Information is provided as a separate file (\texttt{supplementary/supporting\_information.pdf}) with a numbered index. It contains: Part A, data collection and variables (Section 1, study design and sampling; Section 2, laboratory analyses and derived variables: DOC, beaver-engineering and hydrological variables, primary producers, catchment and floodplain area); Part B, statistical modelling (Section 3, direction of the DOC change, Q1, with the stream-level classification, Figure S1; Section 4, structural causal model, Q2: hypothesised causal structure, Figure S2 and Table S1, model specification and priors, Figure S3, parameterization with downstream DOC, and posterior parameter distributions, Figure S4; Section 5, relative response, seasonal gain and footprint, Q3; Section 6, software); and Part C, tests of assumptions and model accuracy (Section 7, residuals and posterior predictive checks, Figures S5 and S6; Section 8, sensitivity to the causal structure, alternative structures, Figures S7 and S8, and lateral stream--wetland connectivity, Figures S9 and S10; Section 9, unmeasured confounding, Figure S11; Section 10, falsification tests, Figure S12; Section 11, prior sensitivity and spatial autocorrelation, Figures S13 and S14; Section 12, causal knowledge analysis, Table S2).
+We thank all the volunteers who collected water samples. We thank Marta Reyes, Denise Freudemann and the central laboratory of the Swiss Federal Institute for Aquatic Ecology (Eawag) for subsequent laboratory analysis of DOC concentrations. We thank the ETH Board for financing the study as part of the Blue-\-Green Initiative. Finally, we would like to thank the Federal Office for the Environment FOEN for the financial support of the research project, which was the basis for the selection of beaver territories for this study.
 
 \bibliography{references}
 
