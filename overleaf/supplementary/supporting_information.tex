@@ -182,7 +182,7 @@ W_i \sim \mathcal{N}\!\left(\beta_{11} G_i + \beta_{12} H_i + \beta_{13} N_i,\ \
 \end{aligned}
 \label{eq:S_scm}
 \end{equation}
-Inference used 20,000 post-warm-up MCMC samples (four chains of 10,000 iterations, first 3000 discarded as warm-up). Fit was assessed with posterior predictive checks and residuals (Figures~\ref{fig:S5}--\ref{fig:S6}); all chains converged ($\hat{R} < 1.05$). Evidence for a positive or negative effect was assumed when more than 90\% of the posterior mass of a coefficient lay on one side of zero.
+Inference used 10,000 post-warm-up MCMC draws (four chains of 4000 iterations, the first 1500 of each discarded as warm-up). Fit was assessed with posterior predictive checks and residuals (Figures~\ref{fig:S5}--\ref{fig:S6}); all chains converged ($\hat{R} < 1.05$). Evidence for a positive or negative effect was assumed when more than 90\% of the posterior mass of a coefficient lay on one side of zero.
 
 To ensure the model was not over-constrained by prior knowledge, we used weakly informative priors for all parameters. This approach allows the data to inform the model without assuming strong beliefs about the parameter values beforehand (Figure~\ref{fig:S3}). We note, however, that for macrophytes, phytoplankton, and litter cover---variables measured in 16 of the 179 streams---we used more informative priors that incorporate established ecological knowledge about their influence on DOC concentrations (Figure~\ref{fig:S3}b), and that the two links from upstream DOC to macrophytes and phytoplankton (paths 14--15) carry a weakly informative Normal(0, 0.1) prior, expressing no directional expectation (Figure~\ref{fig:S3}c).
 
