@@ -130,7 +130,9 @@ p_S2
 y_hat <- fitted(fd, resp = "deltaDOC"); res <- residuals(fd, resp = "deltaDOC")
 p_S3 <- tibble(y_hat = y_hat[, 1], r = res[, 1]) |> ggplot(aes(x = y_hat, y = r)) +
   geom_hline(yintercept = 0, colour = "grey60") + geom_point(shape = 1, size = 1.5) +
-  labs(x = expression(Y[pred] * ": Predicted " * Delta * "DOC (mg/L)"), y = expression(Y[i] - Y[pred])) + theme_bw(base_size = 15)
+  labs(x = expression(Y[pred] * ": Predicted " * Delta * "DOC (mg/L)"), y = expression(Y[i] - Y[pred])) + theme_bw(base_size = 15) +
+  coord_cartesian(ylim = c(min(res[, 1], na.rm = TRUE), 10))   # y axis cropped at +10 for display
+cat(sprintf("Fig S5: %d of %d residuals above +10 are outside the cropped axis (max %.1f).\n", sum(res[, 1] > 10, na.rm = TRUE), sum(!is.na(res[, 1])), max(res[, 1], na.rm = TRUE)))
 ggsave(file.path(outdir, "figS3_residuals.png"), p_S3, width = 10, height = 6, dpi = 300, bg = "white")
 p_S3
 ```
@@ -187,8 +189,10 @@ site_med <- tapply(seq_along(site_obs), site_obs, function(i) rowMeans(ep[, i, d
 site_tab <- tibble(site = names(site_med)) |> rowwise() |>
   mutate(med = median(site_med[[site]]), lo = quantile(site_med[[site]], .05), hi = quantile(site_med[[site]], .95)) |> ungroup()
 obs_mean <- m6 |> filter(!is.na(delta_DOC)) |> group_by(site) |> summarise(obs_mean = mean(delta_DOC))
-site_tab <- site_tab |> left_join(obs_mean, by = "site") |> mutate(obs_clip = pmin(obs_mean, 5), site = fct_reorder(site, med))
-n_clip <- sum(site_tab$obs_mean > 5, na.rm = TRUE)
+site_tab <- site_tab |> left_join(obs_mean, by = "site") |> mutate(obs_clip = pmax(pmin(obs_mean, 2), -2), site = fct_reorder(site, med))
+n_clip <- sum(abs(site_tab$obs_mean) > 2, na.rm = TRUE)   # observed means drawn at the +-2 axis limit
+n_ci_out <- sum(site_tab$lo < -2 | site_tab$hi > 2)        # credible intervals extending beyond the cropped axis
+cat(sprintf("Fig S1: %d observed stream means outside +-2 mg/L (drawn at the limit); %d credible intervals extend beyond +-2; posterior medians range %.2f to %.2f.\n", n_clip, n_ci_out, min(site_tab$med), max(site_tab$med)))
 p_S6 <- ggplot(site_tab, aes(x = site, y = med)) +
   annotate("rect", xmin = -Inf, xmax = Inf, ymin = -0.5, ymax = 0.5, fill = "grey85", alpha = .5) +
   geom_hline(yintercept = 0, colour = "grey50") +
@@ -196,14 +200,15 @@ p_S6 <- ggplot(site_tab, aes(x = site, y = med)) +
   geom_point(colour = "#3B9AD1", size = 1) +
   geom_point(aes(y = obs_clip), colour = "darkorange", shape = 4, size = 1.3) +
   theme_bw(base_size = 13) + theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.grid.major.x = element_blank()) +
-  labs(x = "Stream (ranked by posterior median)", y = expression("Expected " * Delta * "DOC (mg/L)"))
+  labs(x = "Stream (ranked by posterior median)", y = expression("Expected " * Delta * "DOC (mg/L)")) +
+  coord_cartesian(ylim = c(-2, 2))   # y axis cropped at +-2 for display
 ggsave(file.path(outdir, "figS7_site_level.png"), p_S6, width = 10, height = 6, dpi = 300, bg = "white")
 p_S6
 ```
 
 ```{r s6-numbers}
 #| echo: false
-s6_msg <- sprintf("Median posterior width of the 90%% credible interval: %.2f mg/L. Expected ΔDOC range: %.2f to %.2f mg/L (%d of %d streams outside the ROPE). Intercept %s; between-stream SD %s. %d observed stream means exceed 5 mg/L and are clipped at 5 for display.",
+s6_msg <- sprintf("Median posterior width of the 90%% credible interval: %.2f mg/L. Expected ΔDOC range: %.2f to %.2f mg/L (%d of %d streams outside the ROPE). Intercept %s; between-stream SD %s. %d observed stream means lie outside +-2 mg/L and are drawn at the axis limit.",
   median(site_tab$hi - site_tab$lo), min(site_tab$med), max(site_tab$med), sum(site_tab$med < -0.5 | site_tab$med > 0.5), nrow(site_tab),
   sprintf("%.2f [%.2f, %.2f]", mean(d$b_deltaDOC_Intercept), quantile(d$b_deltaDOC_Intercept, .025), quantile(d$b_deltaDOC_Intercept, .975)),
   sprintf("%.2f [%.2f, %.2f]", mean(d$sd_site__deltaDOC_Intercept), quantile(d$sd_site__deltaDOC_Intercept, .025), quantile(d$sd_site__deltaDOC_Intercept, .975)), n_clip)
