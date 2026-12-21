@@ -92,12 +92,12 @@ C_i &\sim \text{Student-}t(\nu, \mu_i, \sigma) \\
 Here $\alpha_{s,l}$ is the season\,$\times$\,location mean, $u$ are the random intercepts pairing the upstream and downstream samples of the same stream and sampling occasion, and $\epsilon_{\text{up}}$, $\epsilon_{\text{down}}$ are independent residual draws from the fitted Student-$t$ distribution. The posterior predictive distribution of $\Delta$DOC for a single sampling is therefore the seasonal mean difference plus the difference of two residual draws. A net change larger than $\pm0.5$\,mg\,L$^{-1}$ was considered ecologically relevant, because changes of this magnitude are near the levels at which DOC begins to affect light penetration, nutrient dynamics and the autotrophy--heterotrophy balance; we applied the Bayesian Region of Practical Equivalence (ROPE) to the interval $-0.5$ to $0.5$\,mg\,L$^{-1}$ (i) to the posterior of the seasonal average $\Delta$DOC and (ii) to the posterior predictive distribution for a single sampling. The shares of the latter below, within and above the ROPE are the posterior predictive probabilities that one sampling shows a sink, a negligible or a source response; they describe the variability of individual responses and are not percentages of streams (stream-specific $\Delta$DOC cannot be resolved with two samplings per stream; Figure~\ref{fig:S1}).
 
 \subsection{Stream-level classification of $\Delta$DOC}
-The large variability of individual responses shown in Figure 2 (main text) can arise in two fundamentally different ways: either streams differ consistently from each other -- some being stable DOC sources, others stable sinks -- or each stream fluctuates between source, negligible and sink behaviour from one sampling occasion to the next. Distinguishing these two possibilities matters for interpretation and management: only in the first case could one map and manage ``source streams'' and ``sink streams''; the sink/negligible/source percentages of Figure 2 are probabilities per sampling and must not be read as percentages of streams. To answer this question we classified each stream individually using the extended structural causal model (delta\_SCM\_me), whose stream-level random intercept captures any consistent between-stream differences. (As a consistency check, the posterior predictive distribution of $\Delta$DOC from the SCM for a typical stream -- predictors at their mean, stream effects integrated out -- gives 12\% sink, 76\% negligible and 13\% source responses, in close agreement with the season-specific measurement-error model of Figure 2.) For each upstream--downstream pair (180 in total: the 158 pairs with both seasons complete, used wherever a winter-to-summer comparison is required (Q1, Q3), plus 22 pairs sampled once, in summer, 16 of which are the streams where the primary producers were additionally measured; main text, Methods) we computed the posterior distribution of the expected $\Delta$DOC (population-level effects plus the stream-level intercept, averaged over the unit's observations; 2,000 posterior draws) and assigned each unit to the region (sink $< -0.5$ mg L$^{-1}$, ROPE $\pm 0.5$ mg L$^{-1}$, source $> 0.5$ mg L$^{-1}$) that held the majority of its posterior mass. The expected $\Delta$DOC of every unit fell within the ROPE (posterior medians from $-0.41$ to $0.46$ mg L$^{-1}$; median width of the 90\% credible interval 0.41 mg L$^{-1}$; Figure~\ref{fig:S1}), reflecting the small average effect (intercept 0.00 mg L$^{-1}$; 95\% BCI $-0.11$; 0.12) and the small between-stream standard deviation (0.05 mg L$^{-1}$; 95\% BCI 0.00; 0.14). The answer is therefore the second possibility: no stream shows consistent source or sink behaviour, and the heavy-tailed posterior predictive distribution of Figure 2 captures the variability of individual samplings around a null average rather than stable stream-level differences.
+The large variability of individual responses shown in Figure 2 (main text) can arise in two fundamentally different ways: either streams differ consistently from each other -- some being stable DOC sources, others stable sinks -- or each stream fluctuates between source, negligible and sink behaviour from one sampling occasion to the next. Distinguishing these two possibilities matters for interpretation and management: only in the first case could one map and manage ``source streams'' and ``sink streams''; the sink/negligible/source percentages of Figure 2 are probabilities per sampling and must not be read as percentages of streams. To answer this question we classified each stream individually using the structural causal model of $\Delta$DOC (Equation~\ref{eq:S_scm}), whose stream-level random intercept $u_s$ captures any consistent between-stream differences. (As a consistency check, the posterior predictive distribution of $\Delta$DOC from the SCM for a typical stream -- predictors at their mean, stream effects integrated out -- gives 12\% sink, 76\% negligible and 13\% source responses, in close agreement with the season-specific measurement-error model of Figure 2.) For each upstream--downstream pair (180 in total: the 158 pairs with both seasons complete, used wherever a winter-to-summer comparison is required (Q1, Q3), plus 22 pairs sampled once, in summer, 16 of which are the streams where the primary producers were additionally measured; main text, Methods) we computed the posterior distribution of the expected $\Delta$DOC (population-level effects plus the stream-level intercept, averaged over the unit's observations; 2,000 posterior draws) and assigned each unit to the region (sink $< -0.5$ mg L$^{-1}$, ROPE $\pm 0.5$ mg L$^{-1}$, source $> 0.5$ mg L$^{-1}$) that held the majority of its posterior mass. The expected $\Delta$DOC of every unit fell within the ROPE (posterior medians from $-0.41$ to $0.46$ mg L$^{-1}$; median width of the 90\% credible interval 0.41 mg L$^{-1}$; Figure~\ref{fig:S1}), reflecting the small average effect (intercept 0.00 mg L$^{-1}$; 95\% BCI $-0.11$; 0.12) and the small between-stream standard deviation (0.05 mg L$^{-1}$; 95\% BCI 0.00; 0.14). The answer is therefore the second possibility: no stream shows consistent source or sink behaviour, and the heavy-tailed posterior predictive distribution of Figure 2 captures the variability of individual samplings around a null average rather than stable stream-level differences.
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/media/figS7_site_level.png}
-\caption{Stream-level $\Delta$DOC under the extended structural causal model (delta\_SCM\_me). Blue points and bars: posterior median and 90\% credible interval of the model-based expected $\Delta$DOC of each unit (ranked by posterior median). Orange crosses: observed stream-averaged $\Delta$DOC, shown for reference (two values above 5 mg L$^{-1}$, both stream RBK08, are clipped at 5 mg L$^{-1}$). The grey band is the region of practical equivalence ($\pm 0.5$ mg L$^{-1}$).}\label{fig:S1}
+\caption{Stream-level $\Delta$DOC under the structural causal model of $\Delta$DOC (Equation~\ref{eq:S_scm}). Blue points and bars: posterior median and 90\% credible interval of the model-based expected $\Delta$DOC of each unit (ranked by posterior median). Orange crosses: observed stream-averaged $\Delta$DOC, shown for reference (two values above 5 mg L$^{-1}$, both stream RBK08, are clipped at 5 mg L$^{-1}$). The grey band is the region of practical equivalence ($\pm 0.5$ mg L$^{-1}$).}\label{fig:S1}
 \end{figure}
 
 \FloatBarrier
@@ -150,27 +150,35 @@ The structural causal model (SCM) is a directed acyclic graph (DAG) whose nodes 
 E = \sqrt{0.2^{2} + 0.2^{2}} \approx 0.283\ \text{mg}\ \text{L}^{-1}
 \label{eq:S_err}
 \end{equation}
-The measurement error was treated as missing data and imputed with \texttt{mi()} (missing values are additional parameters estimated jointly with the model, so no observation is excluded). The full model is given in Equation~\ref{eq:S_scm} (a subset of the paths and priors is shown; all numbered paths are listed in Table~\ref{tab:S1}).
+The measurement error was treated as missing data and imputed with \texttt{mi()} (missing values are additional parameters estimated jointly with the model, so no observation is excluded). The full model is given in Equation~\ref{eq:S_scm}. Each coefficient $\beta_k$ is numbered by its causal path $k$ in Table~\ref{tab:S1}; $U$ is upstream DOC, $M$ macrophyte abundance, $P$ phytoplankton abundance, $L$ soil litter cover, $W$ water residence time (WRT), $R$ solar radiation, $G$ channel gradient, $H$ maximum dam height and $N$ the number of dams, all standardized (mean 0, SD 1; $s_U$ is the SD of upstream DOC). The stream-level random intercept $u_{s}$ pairs the samplings of the same stream $s$. Missing values of $U$, $M$, $P$, $L$, $W$, $R$ and $H$ are imputed jointly with the model from their own equations.
 \begin{equation}
 \begin{aligned}
-\textbf{Measurement model:} \quad
-\Delta \text{DOC}_i^{\text{obs}} &\sim \mathcal{N}(\Delta \text{DOC}_i, 0.283^2) \\
-\text{DOC}_{\text{upstream},i}^{\text{obs}} &\sim \mathcal{N}(\text{DOC}_{\text{upstream},i}, 0.2^2) \\[0.5em]
-\textbf{Outcome model:} \quad
-\Delta \text{DOC}_i &\sim \text{Student-}t(\nu, \mu_i, \sigma_{\Delta \text{DOC}}) \\
-\mu_i &= \beta_1 \text{DOC}_{\text{upstream}, i} + \beta_2 \text{Macrophytes}_i + \beta_3 \text{Phytoplankton}_i \\
-&\quad + \beta_4 \text{Litter Cover}_i + \beta_5 \text{WRT}_i \\[0.5em]
-\textbf{Predictor models:} \quad
-\text{Macrophytes}_i &\sim f(\text{solar radiation}_i, \text{WRT}_i, \dots) \\
-\text{Phytoplankton}_i &\sim f(\text{Macrophytes}_i, \text{solar radiation}_i, \text{WRT}_i) \\
-\text{Litter Cover}_i &\sim f(\text{solar radiation}_i) \\
-\text{WRT}_i &\sim f(\text{DamHeight}_i, \text{NDams}_i, \text{gradient}_i, \dots) \\[0.5em]
-\textbf{Priors:} \quad
-\alpha_{\text{summer}} &\sim \mathcal{N}(0, 10), \quad \alpha_{\text{winter}} \sim \mathcal{N}(0, 7.5) \\
-\beta_2, \beta_3, \beta_4, \beta_5 &\sim \mathcal{N}(0.05, 0.1), \quad \beta_6 \sim \mathcal{N}(0, 0.2), \dots \\
-\sigma_{\Delta \text{DOC}} &\sim \text{Student-}t(3, 0, 2.5), \quad
-\sigma_{\text{upstream}} \sim \mathcal{N}(0, 0.5), \quad
-\nu \sim \text{Gamma}(2, 0.1)
+&\textbf{Measurement model:} \\
+&\quad \Delta\text{DOC}_i^{\text{obs}} \sim \mathcal{N}\!\left(\Delta\text{DOC}_i,\ 0.283^2\right), \qquad
+U_i^{\text{obs}} \sim \mathcal{N}\!\left(U_i,\ (0.2/s_U)^2\right) \\[0.4em]
+&\textbf{Outcome model:} \\
+&\quad \Delta\text{DOC}_i \sim \text{Student-}t\left(\nu,\ \mu_i,\ \sigma\right), \qquad
+u_s \sim \mathcal{N}\!\left(0,\ \tau^2\right) \\
+&\quad \mu_i = \alpha + u_{s[i]} + \beta_1 U_i + \beta_2 M_i + \beta_3 P_i + \beta_4 L_i + \beta_5 W_i \\[0.4em]
+&\textbf{Mediator models:} \\
+&\quad M_i \sim \mathcal{N}\!\left(\alpha_M + \beta_7 R_i + \beta_9 W_i + \beta_{14} U_i,\ \sigma_M^2\right) \\
+&\quad P_i \sim \mathcal{N}\!\left(\alpha_P + \beta_6 R_i + \beta_{10} W_i + \beta_{15} U_i,\ \sigma_P^2\right) \\
+&\quad L_i \sim \mathcal{N}\!\left(\alpha_L + \beta_8 R_i,\ \sigma_L^2\right), \qquad
+W_i \sim \mathcal{N}\!\left(\beta_{11} G_i + \beta_{12} H_i + \beta_{13} N_i,\ \sigma_W^2\right) \\
+&\quad U_i,\ R_i,\ H_i \sim \mathcal{N}\!\left(\alpha_{\bullet},\ \sigma_{\bullet}^2\right) \quad \text{(imputation models)} \\[0.4em]
+&\textbf{Priors:} \\
+&\quad \alpha \sim \mathcal{N}(0, 2.5), \quad
+\beta_1, \beta_5, \beta_{14}, \beta_{15} \sim \mathcal{N}(0, 0.1), \quad
+\beta_2, \beta_3, \beta_4 \sim \mathcal{N}(0.2, 0.075) \\
+&\quad \beta_6, \beta_7, \beta_{10} \sim \mathcal{N}(0.1, 0.075), \quad
+\beta_8 \sim \mathcal{N}(-0.1, 0.075) \\
+&\quad \beta_9, \beta_{11} \sim \mathcal{N}(0, 0.075), \quad
+\beta_{12}, \beta_{13} \sim \mathcal{N}(0.15, 0.075) \\
+&\quad \alpha_M, \alpha_P, \alpha_L, \alpha_{\bullet} \sim \mathcal{N}(0, 1), \quad
+\sigma_M, \sigma_P, \sigma_L, \sigma_W, \sigma_{\bullet} \sim \mathcal{N}^{+}(0, 0.5) \\
+&\quad \sigma \sim \text{Student-}t^{+}(3, 0, 2.5), \quad
+\tau \sim \mathcal{N}^{+}(0, 2), \quad
+\nu \sim \text{Gamma}(2, 0.1),\ \nu \geq 2
 \end{aligned}
 \label{eq:S_scm}
 \end{equation}
@@ -181,7 +189,7 @@ To ensure the model was not over-constrained by prior knowledge, we used weakly 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/media/figS2_priors.png}
-\caption{Half-eye plots display the prior distributions used in the extended structural causal model (delta\_SCM\_me). The shaded areas (slabs) represent the probability density of each prior distribution, illustrating their shape and spread. The central dot indicates the median of the distribution, while the thick and thin horizontal lines represent the 66\% and 95\% credible intervals, respectively. Text labels to the left of each distribution indicate the corresponding prior specification. a) the $\Delta$DOC intercept, b) the direct effects on $\Delta$DOC (paths 1--5), c) the indirect-effect paths (6--15, including the two upstream-to-producer links 14--15), d) the residual standard deviations.}\label{fig:S3}
+\caption{Half-eye plots display the prior distributions used in the structural causal model of $\Delta$DOC (Equation~\ref{eq:S_scm}). The shaded areas (slabs) represent the probability density of each prior distribution, illustrating their shape and spread. The central dot indicates the median of the distribution, while the thick and thin horizontal lines represent the 66\% and 95\% credible intervals, respectively. Text labels to the left of each distribution indicate the corresponding prior specification. a) the $\Delta$DOC intercept, b) the direct effects on $\Delta$DOC (paths 1--5), c) the indirect-effect paths (6--15, including the two upstream-to-producer links 14--15), d) the residual standard deviations.}\label{fig:S3}
 \end{figure}
 
 \FloatBarrier
@@ -193,7 +201,7 @@ For the main-text figure the same SCM was refitted with downstream DOC (rather t
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/media/figS5_posteriors.png}
-\caption{Posterior parameter distributions of the extended structural causal model (delta\_SCM\_me). Median shown with point; 66\% and 95\% credible intervals shown with bars (solid: more than 90\% posterior probability mass on one side of zero; dotted: no-evidence). a) The direct effects on $\Delta$DOC (paths 1--5). b) The indirect-effect paths (6--15), including the two upstream-to-producer links (14, 15).}\label{fig:S4}
+\caption{Posterior parameter distributions of the structural causal model of $\Delta$DOC (Equation~\ref{eq:S_scm}). Median shown with point; 66\% and 95\% credible intervals shown with bars (solid: more than 90\% posterior probability mass on one side of zero; dotted: no-evidence). a) The direct effects on $\Delta$DOC (paths 1--5). b) The indirect-effect paths (6--15), including the two upstream-to-producer links (14, 15).}\label{fig:S4}
 \end{figure}
 
 \FloatBarrier
@@ -218,7 +226,7 @@ If the model is a reasonable representation of the observational process that or
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/media/figS3_residuals.png}
-\caption{Residual plot of the extended structural causal model (delta\_SCM\_me): model-predicted $\Delta$DOC values (mg\,L$^{-1}$) against the corresponding residuals. Points represent the difference between observed and predicted values; a random scatter around zero (grey line) indicates good model fit and no systematic bias in predictions. The single point near $Y_i - Y_{pred} \approx 45$ mg L$^{-1}$ is stream RBK08's summer sampling, the largest local change in the dataset (main text, Discussion).}\label{fig:S5}
+\caption{Residual plot of the structural causal model of $\Delta$DOC (Equation~\ref{eq:S_scm}): model-predicted $\Delta$DOC values (mg\,L$^{-1}$) against the corresponding residuals. Points represent the difference between observed and predicted values; a random scatter around zero (grey line) indicates good model fit and no systematic bias in predictions. The single point near $Y_i - Y_{pred} \approx 45$ mg L$^{-1}$ is stream RBK08's summer sampling, the largest local change in the dataset (main text, Discussion).}\label{fig:S5}
 \end{figure}
 
 \FloatBarrier
@@ -228,7 +236,7 @@ Posterior predictive checks assess how well the fitted SCM model reproduces obse
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{figures/media/figS4_ppc.png}
-\caption{Posterior predictive check of the extended structural causal model (delta\_SCM\_me). The dark line is the observed density of $\Delta$DOC and the light lines are 1000 datasets simulated from the posterior.}\label{fig:S6}
+\caption{Posterior predictive check of the structural causal model of $\Delta$DOC (Equation~\ref{eq:S_scm}). The dark line is the observed density of $\Delta$DOC and the light lines are 1000 datasets simulated from the posterior.}\label{fig:S6}
 \end{figure}
 
 \FloatBarrier
