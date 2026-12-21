@@ -1,66 +1,97 @@
-%% Manuscript: Beaver engineering has significant but context dependent effects on dissolved organic carbon in streams
-%% Layout uses the sn-jnl class (sn-jnl.cls) for drafting.
+%% Manuscript: Beaver engineering creates intense, context-dependent dissolved organic carbon control points in streams
+%% Class: achemso (ACS LaTeX style package, v3.14), configured for Environ. Sci. Technol. (journal=esthag)
 %% Compile: pdflatex -> bibtex -> pdflatex x2   (Overleaf: set this file as Main document)
-\documentclass[pdflatex,sn-nature]{sn-jnl}   % numbered reference style
+\documentclass[journal=esthag,manuscript=article]{achemso}
+\setkeys{acs}{articletitle=true}   % ES&T requires article titles in the reference list
 
-\usepackage{xcolor}
-\usepackage{footmisc}\usepackage{manyfoot}   % required by sn-jnl.cls (missing \RequirePackage in the class)
+\usepackage[T1]{fontenc}   % needed for ę (ogonek) in the reference list
+\usepackage{lmodern}       % same look as before, with scalable T1 fonts
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb}
-\usepackage{soul}\usepackage{url}      % \hl{} highlights kept from the Word draft -- remove before submission
-\usepackage{placeins}   % keeps each figure before the next subsection heading
+\usepackage{url}
 \usepackage{lineno}
 %\linenumbers
 
-\raggedbottom
+% Title page set single-spaced: with 15 authors and 9 affiliations the double-spaced title block
+% does not fit on one page and achemso would leave page 1 blank
+\makeatletter
+\let\beaver@maketitle\@maketitle
+\renewcommand{\@maketitle}{{\singlespacing\beaver@maketitle}}
+\makeatother
+
+\title{Beaver engineering creates intense, context-dependent dissolved organic carbon control points in streams}
+
+\author{Leonardo Capitani}
+\email{leocapi07@gmail.com}
+\affiliation{WSL - Swiss Federal Institute for Forest, Snow and Landscape Research, Birmensdorf, Switzerland}
+\alsoaffiliation{Department of Aquatic Ecology, Eawag - Swiss Federal Institute of Water Science and Technology, D\"ubendorf, Switzerland}
+
+\author{Joshua R. Larsen}
+\affiliation{School of Geography, Earth and Environmental Sciences, University of Birmingham, UK}
+
+\author{Matthew Dennis}
+\affiliation{CIRCLE, Department of Geography, School of Environment and Life Sciences, The University of Manchester, UK}
+
+\author{Lukas Hallberg}
+\affiliation{School of Geography, Earth and Environmental Sciences, University of Birmingham, UK}
+\alsoaffiliation{River Ecosystems Laboratory, Alpine and Polar Environmental Research Center, Ecole Polytechnique F\'ed\'erale de Lausanne, Sion, Switzerland}
+
+\author{Valentin Moser}
+\affiliation{WSL - Swiss Federal Institute for Forest, Snow and Landscape Research, Birmensdorf, Switzerland}
+\alsoaffiliation{Department of Aquatic Ecology, Eawag - Swiss Federal Institute of Water Science and Technology, D\"ubendorf, Switzerland}
+
+\author{Christof Angst}
+\affiliation{Info fauna Nationale Biberfachstelle, Neuch\^atel, Switzerland}
+
+\author{Silvan Minnig}
+\affiliation{umweltbildner.ch, Bern, Switzerland}
+
+\author{Kaspar Berger}
+\affiliation{Institute of Geography, University of Bern, Hallerstrasse 12, 3012 Bern, Switzerland}
+
+\author{Steffen Boch}
+\affiliation{WSL - Swiss Federal Institute for Forest, Snow and Landscape Research, Birmensdorf, Switzerland}
+
+\author{Massimiliano Zappa}
+\affiliation{WSL - Swiss Federal Institute for Forest, Snow and Landscape Research, Birmensdorf, Switzerland}
+
+\author{Bettina Schaefli}
+\affiliation{Institute of Geography, University of Bern, Hallerstrasse 12, 3012 Bern, Switzerland}
+
+\author{Natalie Ceperley}
+\affiliation{Institute of Geography, University of Bern, Hallerstrasse 12, 3012 Bern, Switzerland}
+
+\author{Francesco Pomati}
+\affiliation{Department of Aquatic Ecology, Eawag - Swiss Federal Institute of Water Science and Technology, D\"ubendorf, Switzerland}
+
+\author{Annegret Larsen}
+\affiliation{Soil Geography and Landscape Group, Wageningen University \& Research, The Netherlands}
+
+\author{Anita C. Risch}
+\affiliation{WSL - Swiss Federal Institute for Forest, Snow and Landscape Research, Birmensdorf, Switzerland}
+
+\keywords{Castor, dam, freshwater, DOC, causal inference, primary producers, hydrology, water quality}
 
 \begin{document}
 
-\title[Beaver DOC control points]{Beaver engineering creates intense, context-dependent dissolved organic carbon control points in streams}
+\begin{tocentry}
+%% PLACEHOLDER -- replace with the TOC graphic (max 3.25 in x 1.75 in, original artwork, no AI-generated images)
+\centering\fbox{\parbox[c][1.5in][c]{3.0in}{\centering TOC GRAPHIC PLACEHOLDER\\(replace before submission)}}
+\end{tocentry}
 
-\author*[1,2]{\fnm{Leonardo} \sur{Capitani}}\email{leocapi07@gmail.com}
-\author[3]{\fnm{Joshua R.} \sur{Larsen}}
-\author[4]{\fnm{Matthew} \sur{Dennis}}
-\author[3,5]{\fnm{Lukas} \sur{Hallberg}}
-\author[1,2]{\fnm{Valentin} \sur{Moser}}
-\author[6]{\fnm{Christof} \sur{Angst}}
-\author[7]{\fnm{Silvan} \sur{Minnig}}
-\author[8]{\fnm{Kaspar} \sur{Berger}}
-\author[1]{\fnm{Steffen} \sur{Boch}}
-\author[1]{\fnm{Massimiliano} \sur{Zappa}}
-\author[8]{\fnm{Bettina} \sur{Schaefli}}
-\author[8]{\fnm{Natalie} \sur{Ceperley}}
-\author[2]{\fnm{Francesco} \sur{Pomati}}
-\author[9]{\fnm{Annegret} \sur{Larsen}}
-\author[1]{\fnm{Anita C.} \sur{Risch}}
-
-\affil[1]{\orgname{WSL - Swiss Federal Institute for Forest, Snow and Landscape Research}, \orgaddress{\city{Birmensdorf}, \country{Switzerland}}}
-\affil[2]{\orgdiv{Department of Aquatic Ecology}, \orgname{Eawag - Swiss Federal Institute of Water Science and Technology}, \orgaddress{\city{D\"ubendorf}, \country{Switzerland}}}
-\affil[3]{\orgdiv{School of Geography, Earth and Environmental Sciences}, \orgname{University of Birmingham}, \orgaddress{\country{UK}}}
-\affil[4]{\orgdiv{CIRCLE, Department of Geography, School of Environment and Life Sciences}, \orgname{The University of Manchester}, \orgaddress{\country{UK}}}
-\affil[5]{\orgdiv{River Ecosystems Laboratory, Alpine and Polar Environmental Research Center}, \orgname{Ecole Polytechnique F\'ed\'erale de Lausanne}, \orgaddress{\city{Sion}, \country{Switzerland}}}
-\affil[6]{\orgname{Info fauna Nationale Biberfachstelle}, \orgaddress{\city{Neuch\^atel}, \country{Switzerland}}}
-\affil[7]{\orgname{umweltbildner.ch}, \orgaddress{\city{Bern}, \country{Switzerland}}}
-\affil[8]{\orgdiv{Institute of Geography}, \orgname{University of Bern}, \orgaddress{\street{Hallerstrasse 12}, \postcode{3012} \city{Bern}, \country{Switzerland}}}
-\affil[9]{\orgdiv{Soil Geography and Landscape Group}, \orgname{Wageningen University \& Research}, \orgaddress{\country{The Netherlands}}}
-
-\maketitle
-
-\clearpage
-\noindent\textbf{Abstract}\par\smallskip
-\noindent Beavers are returning to European rivers, yet we do not know how their dams change dissolved organic carbon (DOC), the carbon that fuels aquatic food webs and forms harmful byproducts with disinfectants in drinking-water treatment. Earlier studies, mostly at single sites, disagreed on whether beaver ponds add or remove DOC. We sampled water upstream and downstream of beaver ponds in 180 Swiss streams in winter and summer, and used causal Bayesian modelling to ask when and why ponds change DOC. The mean change was 0.14 mg/L in summer and 0.00 mg/L in winter, below the 0.5 mg/L we considered ecologically relevant, but 12--16\% of samplings showed an increase and 9--12\% a decrease larger than this. More dams increased water residence time, longer residence time increased phytoplankton abundance, and more phytoplankton increased downstream DOC. In summer, beaver ponds added DOC equal to 21\% of the seasonal DOC budget that streams receive from upstream; in winter, no net change. Beaver ponds therefore act as control points that add or remove DOC depending on local conditions, not as uniform sources or sinks. This helps managers anticipate where beaver recolonization will alter DOC and water quality.\par\medskip
-\noindent\textbf{Keywords:} Castor, dam, freshwater, DOC, causal inference, primary producers, hydrology, water quality
-\clearpage
+\begin{abstract}
+Beavers are returning to European rivers, yet we do not know how their dams change dissolved organic carbon (DOC), the carbon that fuels aquatic food webs and forms harmful byproducts with disinfectants in drinking-water treatment. Earlier studies, mostly at single sites, disagreed on whether beaver ponds add or remove DOC. We sampled water upstream and downstream of beaver ponds in 180 Swiss streams in winter and summer, and used causal Bayesian modelling to ask when and why ponds change DOC. The mean change was 0.14 mg/L in summer and 0.00 mg/L in winter, below the 0.5 mg/L we considered ecologically relevant, but 12--16\% of samplings showed an increase and 9--12\% a decrease larger than this. More dams increased water residence time, longer residence time increased phytoplankton abundance, and more phytoplankton increased downstream DOC. In summer, beaver ponds added DOC equal to 21\% of the seasonal DOC budget that streams receive from upstream; in winter, no net change. Beaver ponds therefore act as control points that add or remove DOC depending on local conditions, not as uniform sources or sinks. This helps managers anticipate where beaver recolonization will alter DOC and water quality.
+\end{abstract}
 
 \section{Introduction}
 
-Ecosystem engineers are organisms that modify the physical structure of their environment and thereby control the resources available to other organisms \cite{jones1994}. By restructuring habitat, hydrology and resource availability, they create localized control points where biogeochemical processing becomes disproportionately fast \cite{bernhardt2017,laudon2026}. Beavers (\emph{Castor fiber} and \emph{C. canadensis}), whose populations are recovering across Europe and North America through rewilding and river restoration, are a widespread example of ecosystem engineers that create such control points: their dams profoundly alter river hydrology, ecosystems and biogeochemistry \cite{larsen2021,grudzinski2022}.
+Ecosystem engineers are organisms that modify the physical structure of their environment and thereby control the resources available to other organisms\cite{jones1994}. By restructuring habitat, hydrology and resource availability, they create localized control points where biogeochemical processing becomes disproportionately fast\cite{bernhardt2017,laudon2026}. Beavers (\emph{Castor fiber} and \emph{C. canadensis}), whose populations are recovering across Europe and North America through rewilding and river restoration, are a widespread example of ecosystem engineers that create such control points: their dams profoundly alter river hydrology, ecosystems and biogeochemistry\cite{larsen2021,grudzinski2022}.
 
-Beaver ponds trap fine sediment and particulate organic carbon (C), store C in sediments and floodplain soils, and raise water tables in ways that slow the breakdown of organic matter \cite{wohl2012,wohl2013,johnston2014,laurel2019}. Beavers also slow the water flow and open the tree canopy, which favours aquatic plants and algae \cite{johnston2017,nummi2018,ray2001}. These changes can raise the concentration of dissolved organic carbon (DOC) through the release of compounds by aquatic plants and algae, leaf-litter inputs, and the flooding and leaching of C-rich soils \cite{bedzki2010,ciuldiene2020,johnston2017}. These same changes can equally lower DOC concentrations, because slow water gives microbes and sunlight time to break DOC down, and sediments and groundwater can trap it \cite{nummi2018,ledford2023}. DOC matters well beyond the C cycle: it fuels microbial respiration and aquatic food webs \cite{meyer1988,battin2023}, high concentrations can deplete oxygen \cite{stanley2012}, and DOC forms harmful disinfection byproducts during drinking-water treatment \cite{leonard2022}. Whether beaver engineering raises or lowers DOC is therefore a water-quality question as well as an ecological one.
+Beaver ponds trap fine sediment and particulate organic carbon (C), store C in sediments and floodplain soils, and raise water tables in ways that slow the breakdown of organic matter\cite{wohl2012,wohl2013,johnston2014,laurel2019}. Beavers also slow the water flow and open the tree canopy, which favours aquatic plants and algae\cite{johnston2017,nummi2018,ray2001}. These changes can raise the concentration of dissolved organic carbon (DOC) through the release of compounds by aquatic plants and algae, leaf-litter inputs, and the flooding and leaching of C-rich soils\cite{bedzki2010,ciuldiene2020,johnston2017}. These same changes can equally lower DOC concentrations, because slow water gives microbes and sunlight time to break DOC down, and sediments and groundwater can trap it\cite{nummi2018,ledford2023}. DOC matters well beyond the C cycle: it fuels microbial respiration and aquatic food webs\cite{meyer1988,battin2023}, high concentrations can deplete oxygen\cite{stanley2012}, and DOC forms harmful disinfection byproducts during drinking-water treatment\cite{leonard2022}. Whether beaver engineering raises or lowers DOC is therefore a water-quality question as well as an ecological one.
 
-Reviews report that beaver ponds increase DOC in most, but not all, cases, and that the response depends on vegetation, soil, hydrology and the local climate \cite{larsen2021,grudzinski2022}. Because most studies examined single sites only \cite{bedzki2010,ciuldiene2020,ledford2023}, it remains unclear whether these inconsistent responses are noise around a common average effect, or whether opposing responses are themselves characteristic of beaver engineering. Resolving this requires a large-scale analysis that separates the beaver effect from other drivers of stream DOC, such as the seasonal peak of DOC release in summer \cite{mulholland1997}, impact of land use, forest cover \cite{laudon2011,lemaire2022}, primary producers, and river--floodplain connectivity impacts \cite{wilson2008,allan2021}.
+Reviews report that beaver ponds increase DOC in most, but not all, cases, and that the response depends on vegetation, soil, hydrology and the local climate\cite{larsen2021,grudzinski2022}. Because most studies examined single sites only\cite{bedzki2010,ciuldiene2020,ledford2023}, it remains unclear whether these inconsistent responses are noise around a common average effect, or whether opposing responses are themselves characteristic of beaver engineering. Resolving this requires a large-scale analysis that separates the beaver effect from other drivers of stream DOC, such as the seasonal peak of DOC release in summer\cite{mulholland1997}, impact of land use, forest cover\cite{laudon2011,lemaire2022}, primary producers, and river--floodplain connectivity impacts\cite{wilson2008,allan2021}.
 
-Here, we quantify how beaver engineering changes DOC in 180 Swiss streams sampled upstream and downstream of beaver ponds, using a national dataset and a causal modelling framework. We ask three questions: (1) \emph{Direction}: does beaver engineering consistently increase or decrease DOC downstream of the beaver pond compared with upstream? (2) \emph{Drivers}: are beaver-induced changes in hydrology more important for  changes in DOC than the abundance of primary-producers? (3) \emph{Magnitude}: how large is the DOC change across a beaver-engineered stream relative to the seasonal DOC difference the stream already receives from upstream, and does it reinforce, dampen or reverse that difference? We expected beaver engineering to affect DOC indirectly, by extending water residence time which in turn favours primary producer abundance \cite{nummi2018,johnston2017}. We also expect the beaver engineering effects to be stronger in summer, when light availability and water temperatures are higher, compared to the winter months \cite{mulholland1997}. Because ponds can both produce and remove DOC, we expected the direction of change to differ among streams. Our results will reveal where and when beaver recolonization is expected to change DOC and water quality.
+Here, we quantify how beaver engineering changes DOC in 180 Swiss streams sampled upstream and downstream of beaver ponds, using a national dataset and a causal modelling framework. We ask three questions: (1) \emph{Direction}: does beaver engineering consistently increase or decrease DOC downstream of the beaver pond compared with upstream? (2) \emph{Drivers}: are beaver-induced changes in hydrology more important for  changes in DOC than the abundance of primary-producers? (3) \emph{Magnitude}: how large is the DOC change across a beaver-engineered stream relative to the seasonal DOC difference the stream already receives from upstream, and does it reinforce, dampen or reverse that difference? We expected beaver engineering to affect DOC indirectly, by extending water residence time which in turn favours primary producer abundance\cite{nummi2018,johnston2017}. We also expect the beaver engineering effects to be stronger in summer, when light availability and water temperatures are higher, compared to the winter months\cite{mulholland1997}. Because ponds can both produce and remove DOC, we expected the direction of change to differ among streams. Our results will reveal where and when beaver recolonization is expected to change DOC and water quality.
 
 \section{Materials and Methods}
 
@@ -76,7 +107,7 @@ We sampled 180 beaver-dammed streams across Switzerland (Figure~\ref{fig:4}a). A
 
 \subsection{Variables}
 
-We measured DOC in filtered (0.22~\(\mu\)m) water samples by high-temperature combustion and infrared detection (analytical error 0.2~mg~C~L\(^{-1}\)), and calculated the net DOC change as \(\Delta DOC\) = downstream minus upstream concentration. For each system, we used the number of dams and the maximum dam height as descriptive variables for beaver engineering. We calculated water residence time as pond volume divided by stream discharge. Pond volume was determined using aerial imagery and a digital elevation model (DEM), for stream discharge we used the PREVAH hydrological model \cite{viviroli2009}. We also derived channel gradient from the DEM and solar radiation from a digital surface model \cite{swisstopo2022,foen2021,muenchow2017}. At the 16 designated streams mentioned above we measured phytoplankton abundance via dark-field imaging microscopy of 50~L water samples, macrophytes via plant counts, and litter cover by assessing dead leaves and twigs volume on the soil next to the pond. We delineated catchment and floodplain areas for each stream from the DEM \cite{lindsay2016,clubb2017}. More info about the calculation of these measurements are provided in the Supporting Information (Section 2).
+We measured DOC in filtered (0.22~\(\mu\)m) water samples by high-temperature combustion and infrared detection (analytical error 0.2~mg~C~L\(^{-1}\)), and calculated the net DOC change as \(\Delta DOC\) = downstream minus upstream concentration. For each system, we used the number of dams and the maximum dam height as descriptive variables for beaver engineering. We calculated water residence time as pond volume divided by stream discharge. Pond volume was determined using aerial imagery and a digital elevation model (DEM), for stream discharge we used the PREVAH hydrological model\cite{viviroli2009}. We also derived channel gradient from the DEM and solar radiation from a digital surface model\cite{swisstopo2022,foen2021,muenchow2017}. At the 16 designated streams mentioned above we measured phytoplankton abundance via dark-field imaging microscopy of 50~L water samples, macrophytes via plant counts, and litter cover by assessing dead leaves and twigs volume on the soil next to the pond. We delineated catchment and floodplain areas for each stream from the DEM\cite{lindsay2016,clubb2017}. More info about the calculation of these measurements are provided in the Supporting Information (Section 2).
 
 \subsection{Statistical analysis}
 
@@ -91,9 +122,9 @@ We fitted all models in a Bayesian framework and propagated the analytical error
 \end{aligned}
 \label{eq:direction}
 \end{equation}
-We considered a change in DOC larger than \(\pm0.5\)~mg~L\(^{-1}\) as ecologically relevant, because changes of this size begin to affect light, nutrients and the balance between autotrophic and heterotrophic processes in the water \cite{thrane2014,seekell2015}. Values within \(\pm0.5\)~mg~L\(^{-1}\) form the region of practical equivalence (ROPE) \cite{pan2025}, which we applied to the seasonal mean \(\Delta DOC\) and to the predicted \(\Delta DOC\) of a single sampling (sink, negligible or source response); stream-specific \(\Delta DOC\) values cannot be resolved with two samplings per stream (Supporting Information, Section 3.2, Figure S1).
+We considered a change in DOC larger than \(\pm0.5\)~mg~L\(^{-1}\) as ecologically relevant, because changes of this size begin to affect light, nutrients and the balance between autotrophic and heterotrophic processes in the water\cite{thrane2014,seekell2015}. Values within \(\pm0.5\)~mg~L\(^{-1}\) form the region of practical equivalence (ROPE)\cite{pan2025}, which we applied to the seasonal mean \(\Delta DOC\) and to the predicted \(\Delta DOC\) of a single sampling (sink, negligible or source response); stream-specific \(\Delta DOC\) values cannot be resolved with two samplings per stream (Supporting Information, Section 3.2, Figure S1).
 
-\emph{Drivers (Q2).} We described the hypothesized causal pathways in a directed acyclic graph (DAG), a diagram of assumed cause-and-effect links, and fitted it as a structural causal model, i.e., a set of linked Bayesian regressions \cite{arif2023,gelman2013} (Figure~\ref{fig:2}; the hypothesis behind each causal path is listed in the Supporting Information, Section 4.2, Table S1). We used downstream DOC as the outcome, with upstream DOC, primary producer abundance (phytoplankton, macrophytes, litter cover) and water residence time as its predictors, and dam number, dam height, channel gradient and solar radiation acting on them. This parameterization is equivalent to modelling \(\Delta DOC\) directly. The model specification and priors, model checks, and the sensitivity analyses to alternative causal structures, unmeasured confounding, falsification tests, prior choice and spatial autocorrelation are given in the Supporting Information.
+\emph{Drivers (Q2).} We described the hypothesized causal pathways in a directed acyclic graph (DAG), a diagram of assumed cause-and-effect links, and fitted it as a structural causal model, i.e., a set of linked Bayesian regressions\cite{arif2023,gelman2013} (Figure~\ref{fig:2}; the hypothesis behind each causal path is listed in the Supporting Information, Section 4.2, Table S1). We used downstream DOC as the outcome, with upstream DOC, primary producer abundance (phytoplankton, macrophytes, litter cover) and water residence time as its predictors, and dam number, dam height, channel gradient and solar radiation acting on them. This parameterization is equivalent to modelling \(\Delta DOC\) directly. The model specification and priors, model checks, and the sensitivity analyses to alternative causal structures, unmeasured confounding, falsification tests, prior choice and spatial autocorrelation are given in the Supporting Information.
 
 \emph{Magnitude (Q3).} For each stream we defined the background seasonal contrast \(S\) (the winter-to-summer change in upstream DOC), the DOC change in each season \(\Delta DOC_s\), the relative response \(R_s\), the beaver modification of the seasonal contrast \(B\), the seasonal gain \(G\), and the footprint contrast \(F\) (Equation~\ref{eq:derived}).
 \begin{equation}
@@ -109,12 +140,11 @@ F &= A_{floodplain} / A_{beaver}
 \end{equation}
 \(R_s > 0\) means the pond adds DOC. \(G > 0\) means beaver engineering reinforces the background seasonal contrast, \(-1 < G < 0\) dampens it, and \(G < -1\) reverses it. To avoid unstable ratios when \(S\) is small, we computed all quantities from the posterior of a hierarchical measurement-error model of the four concentrations per stream, classified streams when the posterior probability of a class exceeded 90\%, and obtained population shares by classifying every stream on every posterior draw (Supporting Information, Section 5). We ran all analyses in R 4.6.1, fitting the Bayesian models with \emph{brms} 2.23.0 and the CmdStan 2.39.0 backend (\emph{cmdstanr} 0.9.0), comparing alternative structures by leave-one-out cross-validation (\emph{loo} 2.10.0), and processing and plotting the data with \emph{tidyverse} 2.0.0, \emph{tidybayes} 3.0.7, \emph{bayesplot} 1.15.0 and \emph{ggplot2} 4.0.3. Code and data are available on GitHub (see Data and code availability).
 
-\FloatBarrier
 \section{Results and Discussion}
 
 \subsection{Beaver ponds add DOC in some streams and remove it in others}
 
-\emph{We found} that beaver engineering did not change DOC in a consistent way. The average \(\Delta DOC\) was 0.14 mg/L in summer (95\% BCI: 0.05 ; 0.22 mg/L; P(\(\Delta DOC > 0\)) \textgreater{} 0.99) and 0.00 mg/L in winter (95\% BCI: -0.06 ; 0.07 mg/L), both within the range of \(\pm 0.5\) mg/L that we consider too small to matter ecologically (the region of practical equivalence, ROPE). Individual responses were variable and heavy-tailed (Figure~\ref{fig:1}): for a single sampling of a beaver-engineered stream, the probability of a negligible \(\Delta DOC\) was 75\% in summer and 77\% in winter, of a DOC source response 16\% in summer and 12\% in winter, and of a DOC sink response 9\% in summer and 12\% in winter (95\% prediction intervals: -1.9 ; 2.3 mg/L in summer, -2.1 ; 2.1 mg/L in winter). The width of these prediction intervals (about 4 mg/L) is 20 times the analytical error (0.2 mg/L), so the spread among samplings is not measurement noise. We expected ponds to raise DOC in most streams, as earlier reviews suggested \cite{larsen2021,grudzinski2022}; instead, the probability of a DOC increase (16\% in summer, 12\% in winter) was of similar size to that of a DOC decrease (9\% and 12\%). A mean change within the ROPE therefore does not imply that individual ponds do not change DOC, and the coexistence of increases and decreases reconciles earlier site-specific studies that reported ponds as either DOC sources or sinks \cite{larsen2021,grudzinski2022}. To our knowledge, no study has compared DOC changes across beaver-dammed and undammed reaches of similar length; previous work compared upstream and downstream of dams only \cite{ciuldiene2020}, so we cannot say whether such a spread also occurs in undammed streams.
+\emph{We found} that beaver engineering did not change DOC in a consistent way. The average \(\Delta DOC\) was 0.14 mg/L in summer (95\% BCI: 0.05 ; 0.22 mg/L; P(\(\Delta DOC > 0\)) \textgreater{} 0.99) and 0.00 mg/L in winter (95\% BCI: -0.06 ; 0.07 mg/L), both within the range of \(\pm 0.5\) mg/L that we consider too small to matter ecologically (the region of practical equivalence, ROPE). Individual responses were variable and heavy-tailed (Figure~\ref{fig:1}): for a single sampling of a beaver-engineered stream, the probability of a negligible \(\Delta DOC\) was 75\% in summer and 77\% in winter, of a DOC source response 16\% in summer and 12\% in winter, and of a DOC sink response 9\% in summer and 12\% in winter (95\% prediction intervals: -1.9 ; 2.3 mg/L in summer, -2.1 ; 2.1 mg/L in winter). The width of these prediction intervals (about 4 mg/L) is 20 times the analytical error (0.2 mg/L), so the spread among samplings is not measurement noise. We expected ponds to raise DOC in most streams, as earlier reviews suggested\cite{larsen2021,grudzinski2022}; instead, the probability of a DOC increase (16\% in summer, 12\% in winter) was of similar size to that of a DOC decrease (9\% and 12\%). A mean change within the ROPE therefore does not imply that individual ponds do not change DOC, and the coexistence of increases and decreases reconciles earlier site-specific studies that reported ponds as either DOC sources or sinks\cite{larsen2021,grudzinski2022}. To our knowledge, no study has compared DOC changes across beaver-dammed and undammed reaches of similar length; previous work compared upstream and downstream of dams only\cite{ciuldiene2020}, so we cannot say whether such a spread also occurs in undammed streams.
 
 \begin{figure}[htbp]
 \centering
@@ -122,10 +152,9 @@ F &= A_{floodplain} / A_{beaver}
 \caption{Posterior predictive distribution of \(\Delta\)DOC for a single sampling of a beaver-engineered stream, in summer and winter (measurement-error model on raw upstream and downstream DOC concentrations). The orange shaded area represents the posterior predictive probability that a single sampling shows a DOC sink response; the light blue shaded area the probability of a DOC source response. The grey shaded area represents the Region Of Practical Equivalence (ROPE) and it defines an interval around zero where effects are too small to be of practical importance. The central dot indicates the median of the distribution, while the thick and thin horizontal lines represent the 66\% and 95\% intervals.}\label{fig:1}
 \end{figure}
 
-\FloatBarrier
 \subsection{Hydrology raises DOC indirectly, through primary producers}
 
-\emph{We found} that downstream DOC was set mainly by the DOC input from upstream: downstream DOC increased by 0.94 mg/L (95\% BCI: 0.89 ; 0.98) for each 1 mg/L increase in upstream DOC, the largest effect in the model (Figure~\ref{fig:2}). Beaver engineering added to this background: changes in the abundance of phytoplankton (standardized effect +0.15), macrophytes (+0.09) and litter cover (+0.07) all added to downstream DOC. Solar radiation increased both macrophytes (+0.15) and phytoplankton abundance (+0.18). Water residence time increased phytoplankton abundance (+0.11); residence time itself increased with the number of dams (+0.06) and decreased with channel gradient (-0.08), that is, it was shorter in steeper channels. We found no evidence that dam height affected residence time, or that residence time acted on DOC directly. We had expected that hydrology would be the main driver of DOC change. The data instead supported an indirect pathway: the number of dams increased water residence time, residence time increased phytoplankton abundance, and phytoplankton abundance increased downstream DOC, with no direct effect of residence time on DOC. This agrees with earlier reports that plants and algae in dammed streams release organic compounds that raise DOC \cite{bedzki2010,johnston2017,nummi2018}. We are aware that these detected effects are based on the measurements conducted in 16 ponds and on literature-based priors only, but they were robust to alternative causal structures and to halving the prior width (Supporting Information, Sections 8--11).
+\emph{We found} that downstream DOC was set mainly by the DOC input from upstream: downstream DOC increased by 0.94 mg/L (95\% BCI: 0.89 ; 0.98) for each 1 mg/L increase in upstream DOC, the largest effect in the model (Figure~\ref{fig:2}). Beaver engineering added to this background: changes in the abundance of phytoplankton (standardized effect +0.15), macrophytes (+0.09) and litter cover (+0.07) all added to downstream DOC. Solar radiation increased both macrophytes (+0.15) and phytoplankton abundance (+0.18). Water residence time increased phytoplankton abundance (+0.11); residence time itself increased with the number of dams (+0.06) and decreased with channel gradient (-0.08), that is, it was shorter in steeper channels. We found no evidence that dam height affected residence time, or that residence time acted on DOC directly. We had expected that hydrology would be the main driver of DOC change. The data instead supported an indirect pathway: the number of dams increased water residence time, residence time increased phytoplankton abundance, and phytoplankton abundance increased downstream DOC, with no direct effect of residence time on DOC. This agrees with earlier reports that plants and algae in dammed streams release organic compounds that raise DOC\cite{bedzki2010,johnston2017,nummi2018}. We are aware that these detected effects are based on the measurements conducted in 16 ponds and on literature-based priors only, but they were robust to alternative causal structures and to halving the prior width (Supporting Information, Sections 8--11).
 
 \begin{figure}[htbp]
 \centering
@@ -133,10 +162,9 @@ F &= A_{floodplain} / A_{beaver}
 \caption{Structural causal model of downstream DOC. Downstream DOC (outcome) inherits the upstream state with a freely estimated inheritance slope (the pass-through of upstream DOC, in mg per mg) and is further shaped by the hydrological and biological pathways shown; solid blue edges represent \(\geq\)90\% probability evidence of a positive effect, dashed grey edges represent inconclusive evidence. Standardized posterior mean effects are shown. Dark red: the two added causal links from upstream DOC to the primary producers, tested as a sensitivity analysis (per mg L\(^{-1}\) of upstream DOC); solid meets the same \(\geq\)90\% threshold, dotted does not. Full posterior parameter distributions are in the Supporting Information, Section 4.5, Figure S4.}\label{fig:2}
 \end{figure}
 
-\FloatBarrier
 \subsection{Ponds redistribute the seasonal DOC contrast streams receive from upstream}
 
-\emph{We found} that, in summer, beaver engineering added DOC equal to a median 21\% of the background seasonal contrast \(S\) across the 158 streams (95\% BCI: 11 ; 33\%), and had no net effect in winter (Figure~\ref{fig:3}a). The average masked, however, large differences among streams (Figure~\ref{fig:3}b): in summer, 39\% of streams (62 of 158) were clear DOC sources and 17\% (27 of 158) were clear DOC sinks. The seasonal gain was equally mixed (Figure~\ref{fig:3}c): ponds reinforced the background seasonal contrast in 43\% of streams (95\% BCI: 37 ; 49\%), dampened it in 37\% (31 ; 42\%) and reversed it in 21\% (16 ; 25\%). The ponded area was a median 0.4\% of the floodplain area over which the background seasonal contrast arises (footprint contrast F, median 256). We expected stronger effects in summer, when higher radiation (light) and warmer water temperatures generally favour primary producer growth, which was confirmed by our data. The results detected for winter were consistent with a smaller biological contribution in the cold season \cite{mulholland1997,battin2023}. What was not known before we conducted our study is that ponds do not push the seasonal DOC cycle in one direction: the seasonal contrast was reinforced in 43\% of streams, dampened in 37\% and reversed in 21\%, and the median pond effect equalled 21\% of the contrast in summer although ponds covered a median 0.4\% of the floodplain area. Beaver ponds thus behave as local control points, not as uniform DOC sources or sinks.
+\emph{We found} that, in summer, beaver engineering added DOC equal to a median 21\% of the background seasonal contrast \(S\) across the 158 streams (95\% BCI: 11 ; 33\%), and had no net effect in winter (Figure~\ref{fig:3}a). The average masked, however, large differences among streams (Figure~\ref{fig:3}b): in summer, 39\% of streams (62 of 158) were clear DOC sources and 17\% (27 of 158) were clear DOC sinks. The seasonal gain was equally mixed (Figure~\ref{fig:3}c): ponds reinforced the background seasonal contrast in 43\% of streams (95\% BCI: 37 ; 49\%), dampened it in 37\% (31 ; 42\%) and reversed it in 21\% (16 ; 25\%). The ponded area was a median 0.4\% of the floodplain area over which the background seasonal contrast arises (footprint contrast F, median 256). We expected stronger effects in summer, when higher radiation (light) and warmer water temperatures generally favour primary producer growth, which was confirmed by our data. The results detected for winter were consistent with a smaller biological contribution in the cold season\cite{mulholland1997,battin2023}. What was not known before we conducted our study is that ponds do not push the seasonal DOC cycle in one direction: the seasonal contrast was reinforced in 43\% of streams, dampened in 37\% and reversed in 21\%, and the median pond effect equalled 21\% of the contrast in summer although ponds covered a median 0.4\% of the floodplain area. Beaver ponds thus behave as local control points, not as uniform DOC sources or sinks.
 
 \begin{figure}[htbp]
 \centering
@@ -144,31 +172,27 @@ F &= A_{floodplain} / A_{beaver}
 \caption{a) Posterior distribution of the median relative response \(R_s = \Delta DOC_s / |S|\) across the 158 streams, in winter and summer; point: posterior median, bars: 66\% and 95\% credible intervals; dashed line: no response; skyblue: beaver-engineering adds DOC (posterior probability \textgreater{} 90\%), grey: no-evidence. b) Relative response of each stream in summer: posterior median with 66\% (thick) and 95\% (thin) credible intervals, streams ranked by their median; the grey band marks \(|R_{summer}| < 0.1\); the vertical axis is linear between -0.1 and 0.1 and logarithmic beyond. Skyblue: source (adds DOC), coral: sink (removes DOC), grey: no-evidence (same threshold as in a); percentages give the share of the 158 streams in each colour. c) Posterior share of the 158 streams whose seasonal gain \(G = B/S\) reinforces (\(G > 0\)), dampens (\(-1 < G < 0\)) or reverses (\(G < -1\)) the background seasonal contrast; each stream is classified on every posterior draw, so each distribution is the posterior uncertainty of the share itself; point: posterior median, bars: 66\% and 95\% credible intervals.}\label{fig:3}
 \end{figure}
 
-\FloatBarrier
 \subsection{Implications for water quality and management}
 
-Because the direction of DOC change differs among streams, beaver recolonization should not be expected to raise or lower DOC everywhere; where ponds add DOC in summer, they could add to the DOC load that drinking-water treatment must handle \cite{leonard2022}, and could shift food webs towards microbial pathways \cite{stanley2012,xenopoulos2017}. Our results describe DOC concentrations in two seasons only, and do not represent discharge-weighted fluxes, so they do not show whether ponds are net C sources or sinks for the entire river network. We also did not measure vertical and lateral water exchange within the floodplain, which can also affect DOC \cite{larsen2021}. Further, we were only able to collect data for the producer pathways within 16 stream ecosystems. Within these limits, our results show that the environmental context in which a beaver pond is located, its hydrology and its primary producer abundance, rather than the presence of a dam alone, determines whether it adds or removes DOC from the water. These findings provide a basis to managers for further specific studies, focused on local conditions, with the goal of anticipating where and when beaver recolonization might affect water quality.
+Because the direction of DOC change differs among streams, beaver recolonization should not be expected to raise or lower DOC everywhere; where ponds add DOC in summer, they could add to the DOC load that drinking-water treatment must handle\cite{leonard2022}, and could shift food webs towards microbial pathways\cite{stanley2012,xenopoulos2017}. Our results describe DOC concentrations in two seasons only, and do not represent discharge-weighted fluxes, so they do not show whether ponds are net C sources or sinks for the entire river network. We also did not measure vertical and lateral water exchange within the floodplain, which can also affect DOC\cite{larsen2021}. Further, we were only able to collect data for the producer pathways within 16 stream ecosystems. Within these limits, our results show that the environmental context in which a beaver pond is located, its hydrology and its primary producer abundance, rather than the presence of a dam alone, determines whether it adds or removes DOC from the water. These findings provide a basis to managers for further specific studies, focused on local conditions, with the goal of anticipating where and when beaver recolonization might affect water quality.
 
-\backmatter
-
-\bmhead{Supporting Information}
-
+\begin{suppinfo}
 Study design, sampling and laboratory methods; derivation of hydrological, beaver-engineering and primary-producer variables; specification, priors and posterior distributions of the direction, structural causal and magnitude models; residual and posterior predictive checks; sensitivity analyses to the causal structure, lateral stream--wetland connectivity, unmeasured confounding, falsification tests, priors and spatial autocorrelation; causal knowledge analysis (Figures S1--S14, Tables S1--S2) (PDF)
+\end{suppinfo}
 
-\bmhead{Data and code availability}
-
+\section*{Data and code availability}
 We confirm that all codes for data processing, including the processed data, main analyses, and supplemental analyses, are available on the GitHub repository \url{https://github.com/leomarameo7/beavers_DOC}.
 
-\bmhead{Author contributions}
- conceptualization: Leonardo Capitani, Joshua R. Larsen, Matthew Dennis, Lukas Hallberg, Annegret Larsen, Valentin Moser, Francesco Pomati, Anita C. Risch; data collection and curation: Christof Angst, Kaspar Berger, Steffen Boch, Matthew Dennis, Annegret Larsen, Joshua Larsen, Bettina Schaefli, Natalie Ceperley, Silvan Minnig, Valentin Moser, Massimiliano Zappa, Francesco Pomati, Anita C. Risch; formal and statistical analysis: Leonardo Capitani, Joshua R. Larsen; visualization: Leonardo Capitani; writing---original draft: Leonardo Capitani; writing---review and editing: all authors.
+\section*{Author Information}
+\subsection*{Author Contributions}
+conceptualization: Leonardo Capitani, Joshua R. Larsen, Matthew Dennis, Lukas Hallberg, Annegret Larsen, Valentin Moser, Francesco Pomati, Anita C. Risch; data collection and curation: Christof Angst, Kaspar Berger, Steffen Boch, Matthew Dennis, Annegret Larsen, Joshua Larsen, Bettina Schaefli, Natalie Ceperley, Silvan Minnig, Valentin Moser, Massimiliano Zappa, Francesco Pomati, Anita C. Risch; formal and statistical analysis: Leonardo Capitani, Joshua R. Larsen; visualization: Leonardo Capitani; writing---original draft: Leonardo Capitani; writing---review and editing: all authors.
 
-\bmhead{Funding information}
-
+\subsection*{Funding}
 The study was funded by ETH Board through the Blue-Green Biodiversity (BGB) Initiative (2021--2024) and by the Swiss Federal Office for the Environment (FOEN). L.C.\ was co-financed by the grant ``SeeWandel-Climate: Modelling the consequences of climate change and neobiota for Lake Constance'' within the framework of the Interreg VI programme ``Alpenrhein-Bodensee-Hochrhein (Germany/Austria/Switzerland/Liechtenstein)'', whose funds are provided by the European Regional Development Fund as well as the Swiss cantons.
 
-\bmhead{Acknowledgment}
-
+\begin{acknowledgement}
 We thank all the volunteers who collected water samples. We thank Marta Reyes, Denise Freudemann and the central laboratory of the Swiss Federal Institute for Aquatic Ecology (Eawag) for subsequent laboratory analysis of DOC concentrations. We thank the ETH Board for financing the study as part of the Blue-\-Green Initiative. Finally, we would like to thank the Federal Office for the Environment FOEN for the financial support of the research project, which was the basis for the selection of beaver territories for this study.
+\end{acknowledgement}
 
 \bibliography{references}
 
