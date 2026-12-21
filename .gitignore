@@ -26,6 +26,7 @@ overleaf/**/*.bbl
 overleaf/**/*.blg
 overleaf/**/*.synctex.gz
 overleaf/**/acs-*.bib
+overleaf/**/*.toc
 .DS_Store
 
 # built PDFs (Overleaf rebuilds them)
