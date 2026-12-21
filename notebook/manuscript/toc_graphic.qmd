@@ -206,3 +206,43 @@ ggsave(here("overleaf", "figures", "media", "toc_graphic.tif"), v3, width = 3.25
        compression = "lzw", bg = "white")
 v3
 ```
+
+## Version 4 — project illustration · "beaver vs no beaver" curves with our results
+
+The curve plot of the SFSF illustration, redrawn with our data: the change across the pond (ΔDOC = downstream − upstream) against upstream DOC. Without beavers ΔDOC = 0 (dashed); the solid line and band are the posterior mean and 95% credible band of the structural causal model of Figure 3 (`downstream_DOC_me`: intercept + inheritance slope, mediators at their mean), ΔDOC = α + (β₁ − 1)·U. Points are the samplings, coloured by whether the pond added or removed more than 0.5 mg/L.
+
+```{r v4}
+#| fig-width: 3.25
+#| fig-height: 1.75
+#| fig-dpi: 300
+fd3 <- posterior::as_draws_df(readRDS(here("results", "models_fit", "downstream_DOC_me.rds")))
+u_grid <- seq(0, 8, length.out = 100)
+band <- map_dfr(u_grid, function(u) { d <- fd3$b_DOCout_Intercept + (fd3$bsp_DOCout_miDOC_input - 1) * u
+  tibble(u = u, mean = mean(d), lo = quantile(d, .025), hi = quantile(d, .975)) })
+obs <- read.csv(here("data", "processed", "m6.csv")) |> filter(!is.na(delta_DOC), !is.na(DOC_input)) |>
+  mutate(class = case_when(delta_DOC > 0.5 ~ "source", delta_DOC < -0.5 ~ "sink", TRUE ~ "none"),
+         d_clip = delta_DOC, h = "h")   # axis crop hides the few samplings beyond +-2
+p_curve <- hdr(ggplot(obs, aes(DOC_input, d_clip)) +
+  geom_point(aes(colour = class), size = 0.45, alpha = 0.75, show.legend = FALSE) +
+  geom_hline(yintercept = 0, linetype = "22", linewidth = 0.45, colour = "grey35") +
+  geom_ribbon(data = band |> mutate(h = "h"), aes(x = u, ymin = lo, ymax = hi), inherit.aes = FALSE, fill = "grey20", alpha = 0.18) +
+  geom_line(data = band |> mutate(h = "h"), aes(x = u, y = mean), inherit.aes = FALSE, colour = "grey10", linewidth = 0.6) +
+  annotate("text", x = 7.9, y = 0.28, label = "no beaver", hjust = 1, size = s_txt * pt, colour = "grey35") +
+  annotate("text", x = 7.9, y = -0.62, label = "beaver", hjust = 1, size = s_txt * pt, colour = "grey10", fontface = "bold") +
+  annotate("label", x = 0.15, y = 1.8, label = "pond adds DOC", hjust = 0, size = s_txt * pt, colour = "#2B7BB9", fontface = "bold",
+           fill = alpha("white", 0.85), linewidth = 0, label.padding = unit(0.08, "lines")) +
+  annotate("label", x = 0.15, y = -1.8, label = "pond removes DOC", hjust = 0, size = s_txt * pt, colour = "coral3", fontface = "bold",
+           fill = alpha("white", 0.85), linewidth = 0, label.padding = unit(0.08, "lines")) +
+  scale_colour_manual(values = c(source = "#3B9AD1", sink = "coral", none = "grey70")) +
+  scale_x_continuous(breaks = c(0, 4, 8)) + scale_y_continuous(breaks = c(-2, 0, 2)) +
+  coord_cartesian(xlim = c(0, 8), ylim = c(-2.1, 2.1), expand = FALSE) +
+  labs(x = "upstream DOC (mg/L)", y = expression(Delta * "DOC")) + theme_minimal(base_size = s_txt) +
+  theme(panel.grid = element_blank(), axis.text = element_text(size = s_txt, colour = "grey30"),
+        axis.title = element_text(size = s_txt, colour = "grey30"), axis.line = element_line(colour = "grey50", linewidth = 0.3)),
+  "Beaver vs no beaver")
+v4 <- (p_stream | p_curve) + plot_layout(widths = c(1.3, 1)) &
+  theme(plot.background = element_rect(fill = "white", colour = NA))
+v4 <- v4 + plot_annotation(caption = "Same dams, opposite DOC outcomes",
+  theme = theme(plot.caption = element_text(size = s_big, face = "bold", hjust = 0.5, margin = margin(t = 2)), plot.margin = margin(3, 3, 2, 3)))
+save_toc(v4, here("notebook", "manuscript", "toc_options", "toc_v4.png")); v4
+```
