@@ -11,15 +11,17 @@ Beaver dams turn flowing streams into ponds. We quantify how this beaver enginee
 ponds in winter and summer (180 streams; 158 with both seasons complete are used for the
 seasonal analyses), and ask:
 
-1. **Direction** – Is the change in DOC across a beaver complex (ΔDOC = downstream − upstream)
-   negligible, positive (DOC source) or negative (DOC sink)? → Figure 2
-2. **Drivers** – Through which causal paths (hydrology: dams, dam height, channel gradient, water
-   residence time; biology: phytoplankton, macrophytes, litter cover; solar radiation; incoming DOC)
-   does beaver engineering change DOC? Structural causal model (SCM) fitted as linked Bayesian
-   regressions → Figure 3
-3. **Magnitude** – How large is the local change relative to the seasonal DOC contrast the stream
-   already inherits from upstream, and does it reinforce, dampen or reverse that contrast?
-   → Figure 4
+1. **Direction** – Does beaver engineering consistently increase or decrease DOC downstream of
+   the beaver pond compared with upstream (ΔDOC = downstream − upstream; negligible, DOC source
+   or DOC sink response)? → Figure 2
+2. **Drivers** – Are beaver-induced changes in hydrology (number of dams, dam height, channel
+   gradient, water residence time) more important for changes in DOC than the abundance of
+   primary producers (phytoplankton, macrophytes, litter cover)? Structural causal model (SCM)
+   fitted as linked Bayesian regressions, with solar radiation and upstream DOC as further
+   causes → Figure 3
+3. **Magnitude** – How large is the DOC change across a beaver-engineered stream relative to the
+   seasonal DOC difference the stream already receives from upstream, and does it reinforce,
+   dampen or reverse that difference? → Figure 4
 
 ## Repository structure
 
