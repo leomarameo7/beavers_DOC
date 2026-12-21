@@ -28,7 +28,7 @@ Colours as in Figures 2 and 4: blue = adds DOC, coral = removes DOC, grey = no c
 
 ```{r setup}
 #| include: false
-library(tidyverse); library(brms); library(here); library(patchwork); library(ggdist)
+library(tidyverse); library(brms); library(here); library(patchwork); library(ggdist); library(tidyterra)
 invisible(Sys.setlocale("LC_CTYPE", "en_US.UTF-8"))
 pal <- c(source = "#3B9AD1", none = "grey78", sink = "coral")   # colours of Figures 2 and 4
 pt  <- 1 / ggplot2::.pt                                          # ggplot text size per point
@@ -52,6 +52,24 @@ medR <- tibble(summer = apply(LR$R_s, 1, median), winter = apply(LR$R_w, 1, medi
   pivot_longer(everything(), names_to = "season", values_to = "R")
 medR |> group_by(season) |> summarise(median = median(R), lo = quantile(R, .025), hi = quantile(R, .975), p_pos = mean(R > 0))
 
+# (2b) summer outcome of each stream (P > 0.90, as in Figure 4b) with coordinates, and the Swiss outline
+p_add_s <- colMeans(LR$R_s > 0)
+streams <- tibble(site = LR$d$site, class = case_when(p_add_s > 0.90 ~ "source", p_add_s < 0.10 ~ "sink", TRUE ~ "none")) |>
+  left_join(read.csv(here("data", "processed", "m6.csv")) |> distinct(site, .keep_all = TRUE) |>
+              select(site, lon = x_upstream, lat = y_upstream), by = "site")
+count(streams, class)
+ch <- terra::as.polygons(terra::ifel(is.na(terra::rast(here("data", "elevation", "CHE_elv_msk.tif"))), NA, 1))
+
+# (3b) the project's own stream illustration (SFSF project, WSL/Eawag; images/sfsf_project_scope_web.png):
+#      keep the stream block, blank out the parts of the other figure (graph and its labels) on white background
+sfsf <- png::readPNG(here("images", "sfsf_project_scope_web.png"))[, , 1:3]
+sfsf[55:118, 250:726, ] <- 1                        # "Ecosystem functions" axis label of the other figure
+sfsf[55:205, 392:726, ] <- 1                        # corner of its graph
+sfsf[195:225, 425:726, ] <- 1                       # "(Richness, ..." axis label of the other figure
+sfsf[58:86, 1:100, ]    <- 1                        # original small labels (re-set below at >= 7 pt)
+sfsf[82:110, 120:245, ] <- 1
+stream_img <- grid::rasterGrob(sfsf[55:418, 1:462, ], interpolate = TRUE)
+
 # (3) beaver photo, cropped around the beaver to the panel's shape and faded towards white (context, not focus)
 img  <- jpeg::readJPEG(here("images", "beaver_photo_giuliucci.jpg"))[330:911, 820:1320, ]
 fade <- 0.7                                                      # share of the original colour kept
@@ -60,57 +78,131 @@ beaver <- grid::rasterGrob(img * fade + (1 - fade), width = unit(1, "npc"), heig
 
 ## The graphic
 
-```{r toc}
-#| fig-width: 3.25
-#| fig-height: 1.75
-#| fig-dpi: 300
-ttl <- theme(plot.title = element_text(size = s_txt, face = "bold", colour = "grey20", hjust = 0.5, margin = margin(b = 2)),
-             plot.margin = margin(0, 3, 0, 3))
+## Building blocks
+
+```{r blocks}
+dir.create(here("notebook", "manuscript", "toc_options"), showWarnings = FALSE)
+hdr <- function(p, title) p + facet_wrap(~ h, labeller = as_labeller(c(h = title))) +
+  theme(strip.background = element_rect(fill = "grey88", colour = NA),
+        strip.text = element_text(size = s_txt, face = "bold", colour = "grey15", margin = margin(2, 1, 2, 1)),
+        plot.margin = margin(0, 2, 0, 2))
+one  <- tibble(h = "h")
 ax_x <- theme(axis.text.x = element_text(size = s_txt, colour = "grey30", margin = margin(t = 1)),
               axis.title.x = element_text(size = s_txt, colour = "grey30", margin = margin(t = 1)),
               axis.ticks.x = element_line(colour = "grey60", linewidth = 0.25), axis.ticks.length.x = unit(1.5, "pt"))
+save_toc <- function(p, file) ggsave(file, p, width = 3.25, height = 1.75, units = "in", dpi = 300, bg = "white")
+credit <- "Photo: Mark Giuliucci, Flickr, CC BY-NC 2.0"
 
-# 1. context: faded beaver photo
-p_ctx <- ggplot() + annotation_custom(beaver) +
-  annotate("rect", xmin = 0, xmax = 1, ymin = 0, ymax = 0.2, fill = "white", alpha = 0.7) +
-  annotate("text", x = 0.5, y = 0.1, label = "beaver pond", size = s_txt * pt, colour = "grey15", fontface = "bold") +
-  coord_cartesian(xlim = c(0, 1), ylim = c(0, 1), expand = FALSE) + labs(title = "Beaver dams") + theme_void() + ttl
-
-# 2. one pond, one sampling (Figure 2): summer posterior predictive DeltaDOC
-p_one <- tibble(pred = pred_s[abs(pred_s) <= 2]) |>   # shape within the visible axis; shares from all draws
-  ggplot(aes(x = pred)) +
+# --- Bayesian plot 1 (Figure 2): one summer sampling, removes / adds -----------------------------
+plot_one <- function(lab_size = s_big) ggplot(tibble(pred = pred_s[abs(pred_s) <= 2], h = "h"), aes(x = pred)) +
   stat_slab(aes(fill = after_stat(case_when(x < -0.5 ~ "sink", x > 0.5 ~ "source", TRUE ~ "none"))),
             adjust = 0.8, show.legend = FALSE) +
-  annotate("text", x = -1.2, y = 0.42, label = paste0("removes\n", round(100 * p_rem), "%"), lineheight = 0.85,
-           size = s_big * pt, fontface = "bold", colour = "coral3") +
-  annotate("text", x = 1.2, y = 0.42, label = paste0("adds\n", round(100 * p_add), "%"), lineheight = 0.85,
-           size = s_big * pt, fontface = "bold", colour = "#2B7BB9") +
+  annotate("text", x = -1.25, y = 0.45, label = paste0("removes\n", round(100 * p_rem), "%"), lineheight = 0.85,
+           size = lab_size * pt, fontface = "bold", colour = "coral3") +
+  annotate("text", x = 1.25, y = 0.45, label = paste0("adds\n", round(100 * p_add), "%"), lineheight = 0.85,
+           size = lab_size * pt, fontface = "bold", colour = "#2B7BB9") +
   scale_fill_manual(values = pal) + scale_x_continuous(breaks = c(-1, 0, 1)) +
-  coord_cartesian(xlim = c(-2, 2), ylim = c(0, 1.02), expand = FALSE, clip = "off") + labs(x = expression(Delta * "DOC (mg/L)"), title = "One pond") +
-  theme_void() + ttl + ax_x
+  coord_cartesian(xlim = c(-2, 2), ylim = c(0, 1.05), expand = FALSE, clip = "off") +
+  labs(x = expression(Delta * "DOC (mg/L)")) + theme_void() + ax_x
 
-# 3. across 158 streams (Figure 4a): posterior of the median relative response
-p_all <- medR |> mutate(season = factor(season, c("winter", "summer"))) |>
-  ggplot(aes(x = R, y = season, fill = season)) +
+# --- Bayesian plot 2 (Figure 4a): median relative response across 158 streams, summer ------------
+plot_med <- function() ggplot(filter(medR, season == "summer") |> mutate(h = "h"), aes(x = R)) +
+  stat_halfeye(.width = 0.95, fill = unname(pal["source"]), point_size = 0.7, interval_size = 0.5, height = 0.9) +
   geom_vline(xintercept = 0, linetype = "22", linewidth = 0.25, colour = "grey40") +
-  stat_halfeye(.width = 0.95, point_size = 0.9, interval_size = 0.6, show.legend = FALSE) +
-  annotate("text", x = median(medR$R[medR$season == "summer"]), y = 2.62, label = "+21%",
-           size = s_big * pt, colour = "#2B7BB9", fontface = "bold") +
-  scale_fill_manual(values = c(summer = unname(pal["source"]), winter = "grey78")) +
+  annotate("text", x = 0.415, y = 0.62, label = "+21%", hjust = 1, size = s_big * pt, fontface = "bold", colour = "#2B7BB9") +
   scale_x_continuous(labels = scales::label_percent(accuracy = 1), breaks = c(0, 0.2, 0.4)) +
-  coord_cartesian(xlim = c(-0.08, 0.42), ylim = c(0.8, 2.85), expand = FALSE) +
-  labs(x = "of the seasonal DOC rise", y = NULL, title = "158 streams") + theme_void() + ttl + ax_x +
-  theme(axis.text.y = element_text(size = s_txt, colour = "grey30", hjust = 1, margin = margin(r = 1)))
+  coord_cartesian(xlim = c(-0.05, 0.42), ylim = c(0, 1), expand = FALSE) + labs(x = "of the seasonal DOC rise") +
+  theme_void() + ax_x
 
-toc <- (p_ctx | p_one | p_all) + plot_layout(widths = c(0.9, 1.1, 1.15)) +
+# --- map (Figure 4b): stream outcomes in summer ---------------------------------------------------
+plot_map <- function() ggplot(one) +
+  geom_spatvector(data = ch, fill = "grey95", colour = "grey60", linewidth = 0.2, inherit.aes = FALSE) +
+  geom_point(data = arrange(streams, desc(class == "none")) |> mutate(h = "h"), aes(lon, lat, colour = class),
+             size = 0.6, show.legend = FALSE) +
+  scale_colour_manual(values = c(source = "#2B7BB9", sink = "coral2", none = "grey65")) + theme_void()
+
+# --- drawn stream with beaver pond, dam and sampling points (original artwork, no external image) ---
+scene <- function(labels = TRUE, s = s_txt) {
+  t <- seq(0, 1, length.out = 120)
+  cx <- 1 + 8 * t; cy <- 5 - 4 * t + 0.55 * sin(2 * pi * t * 1.3)          # stream centreline, top-left -> bottom-right
+  w  <- 0.28
+  river <- tibble(x = c(cx - w, rev(cx + w)), y = c(cy + w * 0.6, rev(cy - w * 0.6)))
+  pond  <- tibble(a = seq(0, 2 * pi, length.out = 120)) |> mutate(x = 4.9 + 1.55 * cos(a), y = 3.05 + 0.95 * sin(a))
+  reeds <- tibble(x = c(3.25, 3.45, 6.55, 6.35, 6.7), y = c(3.6, 3.9, 2.55, 2.25, 2.85))
+  g <- ggplot(one) +
+    annotate("rect", xmin = 0, xmax = 10, ymin = 0, ymax = 6, fill = "#E3EFD3") +                 # floodplain
+    geom_polygon(data = river, aes(x, y), fill = "#8EC5E8", inherit.aes = FALSE) +
+    geom_polygon(data = pond, aes(x, y), fill = "#6FB1DE", inherit.aes = FALSE) +
+    annotate("segment", x = 5.85, xend = 6.75, y = 2.55, yend = 1.85, colour = "#7A4A1E", linewidth = 2.2, lineend = "round") +   # dam
+    geom_point(data = reeds, aes(x, y), shape = 124, size = 2.4, colour = "#4E8B3A", inherit.aes = FALSE) +
+    annotate("point", x = c(cx[12], cx[112]), y = c(cy[12], cy[112]), shape = 21, size = 2, stroke = 0.5,
+             fill = "#D7263D", colour = "white") +                                                    # sampling points
+    coord_fixed(xlim = c(0, 10), ylim = c(0, 6), expand = FALSE) + theme_void()
+  if (labels) g <- g +
+    annotate("text", x = cx[12] + 0.35, y = cy[12] + 0.45, label = "upstream", hjust = 0, size = s * pt, colour = "grey15") +
+    annotate("text", x = 4.9, y = 3.05, label = "beaver\npond", size = s * pt, colour = "white", fontface = "bold", lineheight = 0.85) +
+    annotate("text", x = 7.0, y = 2.45, label = "dam", hjust = 0, size = s * pt, colour = "#5A3410", fontface = "bold") +
+    annotate("text", x = cx[112] - 0.3, y = cy[112] - 0.5, label = "downstream", hjust = 1, size = s * pt, colour = "grey15")
+  g
+}
+```
+
+## Version 1 — three headed panels (photo · one pond · 158 streams)
+
+```{r v1}
+#| fig-width: 3.25
+#| fig-height: 1.75
+#| fig-dpi: 300
+v1 <- (hdr(ggplot(one) + annotation_custom(beaver) + coord_cartesian(xlim = c(0, 1), ylim = c(0, 1), expand = FALSE) + theme_void(),
+           "Beaver ponds") |
+       hdr(plot_one(), "One pond") |
+       (hdr(plot_map(), "158 streams") / (plot_med() + theme(plot.margin = margin(1, 4, 0, 4))) + plot_layout(heights = c(1.35, 1)))) +
+  plot_layout(widths = c(0.95, 1.1, 1.2)) +
+  plot_annotation(caption = credit, theme = theme(plot.caption = element_text(size = 6, colour = "grey45", hjust = 0, margin = margin(t = 2)),
+                                                  plot.margin = margin(3, 3, 2, 3)))
+save_toc(v1, here("notebook", "manuscript", "toc_options", "toc_v1.png")); v1
+```
+
+## Version 2 — sampling scheme · Bayesian results · photo
+
+```{r v2}
+#| fig-width: 3.25
+#| fig-height: 1.75
+#| fig-dpi: 300
+v2 <- (hdr(scene(), "Sampling") |
+       (hdr(plot_one(lab_size = s_txt), "One pond") / hdr(plot_med(), "158 streams, summer") + plot_layout(heights = c(1.1, 1))) |
+       hdr(ggplot(one) + annotation_custom(beaver) + coord_cartesian(xlim = c(0, 1), ylim = c(0, 1), expand = FALSE) + theme_void(),
+           "Ponds are DOC control points")) +
+  plot_layout(widths = c(1.05, 1.15, 1.0)) +
+  plot_annotation(caption = credit, theme = theme(plot.caption = element_text(size = 6, colour = "grey45", hjust = 1, margin = margin(t = 2)),
+                                                  plot.margin = margin(3, 3, 2, 3)))
+save_toc(v2, here("notebook", "manuscript", "toc_options", "toc_v2.png")); v2
+```
+
+## Version 3 — project illustration · Bayesian results (main TOC graphic)
+
+```{r v3}
+#| fig-width: 3.25
+#| fig-height: 1.75
+#| fig-dpi: 300
+p_stream <- hdr(ggplot(one) + annotation_custom(stream_img) +
+  annotate("text", x = 0.11, y = 0.955, label = "Upstream", size = s_txt * pt, colour = "grey15") +
+  annotate("text", x = 0.40, y = 0.89, label = "Beaver pond", size = s_txt * pt, colour = "grey15") +
+  annotate("label", x = 0.80, y = 0.285, label = "Beaver\ndam", size = s_txt * pt, colour = "grey15", lineheight = 0.85,
+           fill = "white", linewidth = 0, label.padding = unit(0.12, "lines")) +
+  annotate("text", x = 0.70, y = 0.035, label = "Downstream", size = s_txt * pt, colour = "grey15") +
+  coord_cartesian(xlim = c(0, 1), ylim = c(0, 1), expand = FALSE, clip = "off") + theme_void(),
+  "Sampling 180 beaver ponds")
+v3 <- (p_stream |
+       (hdr(plot_one(lab_size = s_txt), "One pond: source or sink?") / hdr(plot_med(), "Summer, 158 streams") + plot_layout(heights = c(1.1, 1)))) +
+  plot_layout(widths = c(1.35, 1)) +
   plot_annotation(caption = "Same dams, opposite DOC outcomes",
-                  subtitle = "Photo: Mark Giuliucci, Flickr, CC BY-NC 2.0",
-                  theme = theme(plot.caption = element_text(size = s_big, face = "bold", hjust = 0.5, margin = margin(t = 3)),
-                                plot.subtitle = element_text(size = 6, colour = "grey45", hjust = 0, margin = margin(b = 2)),
-                                plot.margin = margin(2, 4, 3, 4), plot.background = element_rect(fill = "white", colour = NA)))
-ggsave(here("overleaf", "figures", "media", "toc_graphic.tif"), toc, width = 3.25, height = 1.75, units = "in",
-       dpi = 300, compression = "lzw", bg = "white")
-ggsave(here("overleaf", "figures", "media", "toc_graphic.png"), toc, width = 3.25, height = 1.75, units = "in",
-       dpi = 300, bg = "white")
-toc
+                  theme = theme(plot.caption = element_text(size = s_big, face = "bold", hjust = 0.5, margin = margin(t = 2)),
+                                plot.margin = margin(3, 3, 2, 3)))
+save_toc(v3, here("notebook", "manuscript", "toc_options", "toc_v3.png"))
+# Version 3 is the TOC graphic used in main.tex (PNG) and uploaded to ACS (TIF)
+ggsave(here("overleaf", "figures", "media", "toc_graphic.png"), v3, width = 3.25, height = 1.75, units = "in", dpi = 300, bg = "white")
+ggsave(here("overleaf", "figures", "media", "toc_graphic.tif"), v3, width = 3.25, height = 1.75, units = "in", dpi = 300,
+       compression = "lzw", bg = "white")
+v3
 ```
