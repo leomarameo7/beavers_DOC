@@ -54,8 +54,9 @@ All files are in `data/processed/`. DOC is in mg C L⁻¹.
 ### `m6.csv` — analysis dataset (360 rows)
 
 The single analysis table, used by every notebook. One row per sampling (stream × season): 179
-streams, upstream and downstream of the beaver complex (rows are paired by `site` and
-`beaver_territory`). 158 streams have both seasons complete and a floodplain area; these are the
+sites (180 stream units; one site has two beaver territories), upstream and downstream of the
+beaver complex (rows are paired by `site` and `beaver_territory`); 22 winter rows have no DOC.
+158 streams have both seasons complete and a floodplain area; these are the
 streams of the seasonal and magnitude analyses (those with `A_floodplain_km2`), while the
 structural causal model and the direction model use all rows. 16 summer rows also carry the primary-producer
 measurements; all other producer values are `NA` and are imputed in the models.
