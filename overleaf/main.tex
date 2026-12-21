@@ -10,6 +10,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{url}
 \usepackage{lineno}
+\usepackage{etoolbox}      % \patchcmd for the numbered affiliation markers below
 %\linenumbers
 
 % Title page set single-spaced: with 15 authors and 9 affiliations the double-spaced title block
@@ -17,6 +18,10 @@
 \makeatletter
 \let\beaver@maketitle\@maketitle
 \renewcommand{\@maketitle}{{\singlespacing\beaver@maketitle}}
+% Affiliations marked with numbers (1, 2, 3, ...) instead of achemso's symbols; * stays for the corresponding author
+\renewcommand*{\acs@author@fnsymbol@symbol}[1]{\ifcase #1 *\else\number#1\fi}
+% ... and set as superscripts in the affiliation list too (achemso prints them full size there)
+\patchcmd{\acs@address@list@auxii}{\acs@author@fnsymbol{\acs@affil@marker@cnt}}{\textsuperscript{\acs@author@fnsymbol{\acs@affil@marker@cnt}}}{}{}
 \makeatother
 
 \title{Beaver engineering creates intense, context-dependent dissolved organic carbon control points in streams}
