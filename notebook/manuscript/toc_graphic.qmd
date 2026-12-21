@@ -1,6 +1,6 @@
 ---
 title: "Table of Contents (TOC) graphic for ES&T"
-subtitle: "Pond schematic + sink / no-change / source shares from the Figure 2 model, drawn at the journal's size"
+subtitle: "Mechanism banner, posterior ΔDOC of a single sampling, and the map of stream outcomes, drawn at the journal's size"
 author: "Leonardo Capitani"
 date: last-modified
 format:
@@ -17,30 +17,50 @@ execute:
 ::: {.callout-tip appearance="simple"}
 ## Purpose
 
-ES&T requires a TOC/abstract graphic for Research Articles: at most **3.25 × 1.75 in**, sans-serif text no smaller than 6 pt (8 pt preferred), original artwork by the authors. This notebook draws it reproducibly. The left part is a schematic of a beaver pond whose outflow can add, leave unchanged or remove dissolved organic carbon (DOC); the right part shows how often a single sampling falls in each class, computed from the same measurement-error model as Figure 2 of the manuscript (`results/models_fit/doc_raw_student.rds`, fitted in `analysis_plan.qmd`). It writes `overleaf/figures/media/toc_graphic.tif` (300 dpi, for upload to ACS) and `toc_graphic.png` (read by `main.tex`).
+ES&T requires a TOC/abstract graphic for Research Articles: at most **3.25 × 1.75 in**, sans-serif text no smaller than 6 pt. This notebook draws it reproducibly, in the layout of recent ES&T TOC graphics (concept on top, evidence below, one take-away line):
+
+- **banner**: the causal chain found in the paper (dams → slower water → more algae → DOC), with the beaver illustration (© Sarah Edmonds Illustration, credited in the graphic and in Figure S2);
+- **left**: posterior predictive distribution of ΔDOC for a single sampling, summer and winter (the Figure 2 model, `results/models_fit/doc_raw_student.rds`);
+- **right**: the 158 streams on the map of Switzerland, coloured by their summer outcome (posterior P > 0.90 that the pond adds or removes DOC; `results/concentrations_thin.rds`, as in Figure 4b).
+
+It writes `overleaf/figures/media/toc_graphic.tif` (300 dpi, for upload to ACS) and `toc_graphic.png` (read by `main.tex`).
 :::
 
 ```{r setup}
 #| include: false
-library(tidyverse); library(brms); library(here)
+library(tidyverse); library(brms); library(here); library(patchwork); library(ggdist); library(terra); library(tidyterra)
 invisible(Sys.setlocale("LC_CTYPE", "en_US.UTF-8"))
-pal <- c(source = "#3B9AD1", none = "grey70", sink = "coral")   # colours of Figure 2
-pt  <- 1 / ggplot2::.pt                                        # ggplot text size per point
+pal <- c(source = "#3B9AD1", none = "grey75", sink = "coral")   # colours of Figures 2 and 4
+pt  <- 1 / ggplot2::.pt                                         # ggplot text size per point
 ```
 
-## Shares of sink / no change / source (Figure 2 model)
+## Data
 
-The posterior predictive ΔDOC of a single sampling, exactly as in Figure 2: seasonal mean difference plus the difference of two residual draws; ±0.5 mg/L is the region of practical equivalence.
-
-```{r shares}
+```{r data}
+# (1) posterior predictive DeltaDOC of one sampling (Figure 2 model)
 fit_q1 <- readRDS(here("results", "models_fit", "doc_raw_student.rds"))
 dq <- posterior::as_draws_df(fit_q1); set.seed(7); nq <- nrow(dq)
 eps <- dq$sigma * (rt(nq, dq$nu) - rt(nq, dq$nu))
-shares <- map_dfr(c("summer", "winter"), function(s) {
-  pred <- dq[[paste0("b_season", s, ":locationdown")]] - dq[[paste0("b_season", s, ":locationup")]] + eps
-  tibble(season = s, class = c("source", "none", "sink"),
-         p = c(mean(pred > 0.5), mean(abs(pred) <= 0.5), mean(pred < -0.5))) })
-shares |> mutate(p = round(100 * p, 1)) |> pivot_wider(names_from = class, values_from = p) |> knitr::kable()
+pp <- map_dfr(c("summer", "winter"), function(s)
+  tibble(season = s, pred = dq[[paste0("b_season", s, ":locationdown")]] - dq[[paste0("b_season", s, ":locationup")]] + eps))
+shares <- pp |> group_by(season) |> summarise(source = mean(pred > 0.5), sink = mean(pred < -0.5))
+
+# (2) summer outcome of each stream (P > 0.90, as in Figure 4b) and its coordinates
+LR <- readRDS(here("results", "concentrations_thin.rds"))
+p_add <- colMeans(LR$R_s > 0)
+streams <- tibble(site = LR$d$site,
+                  class = case_when(p_add > 0.90 ~ "source", p_add < 0.10 ~ "sink", TRUE ~ "none")) |>
+  left_join(read.csv(here("data", "processed", "m6.csv")) |> distinct(site, .keep_all = TRUE) |>
+              select(site, lon = x_upstream, lat = y_upstream), by = "site")
+count(streams, class)
+
+# (3) Swiss outline from the elevation raster (land = non-missing cells)
+dem <- rast(here("data", "elevation", "CHE_elv_msk.tif"))
+ch  <- as.polygons(ifel(is.na(dem), NA, 1))
+
+# (4) beaver illustration (c) Sarah Edmonds Illustration, cropped from Figure S8
+img <- png::readPNG(here("overleaf", "supplementary", "figures", "media", "figS8_dag_connectivity_alt.png"))
+beaver <- grid::rasterGrob(img[537:676, 36:218, ], interpolate = TRUE)
 ```
 
 ## The graphic
@@ -49,33 +69,53 @@ shares |> mutate(p = round(100 * p, 1)) |> pivot_wider(names_from = class, value
 #| fig-width: 3.25
 #| fig-height: 1.75
 #| fig-dpi: 300
-# coordinates in arbitrary units; text sizes in points (>= 7 pt, ES&T minimum 6 pt)
-arrow_s <- arrow(length = unit(0.06, "in"), type = "closed")
-out <- tibble(class = c("source", "none", "sink"), y_end = c(3.75, 2.2, 0.65),
-              lab = c("adds DOC", "no change", "removes DOC")) |>
-  left_join(shares |> pivot_wider(names_from = season, values_from = p), by = "class") |>
-  mutate(across(c(summer, winter), ~ paste0(floor(100 * .x + 0.5), "%")))   # round half up, as in the text
-cols <- c(pal[c("source", "sink")], none = "grey45")
-toc <- ggplot() +
-  # stream, pond and dam
-  annotate("segment", x = 0.2, xend = 2.0, y = 2.2, yend = 2.2, colour = "#2B5DA8", linewidth = 1.6) +
-  annotate("text", x = 0.2, y = 2.75, label = "stream", hjust = 0, size = 7 * pt, colour = "grey25") +
-  geom_polygon(data = tibble(t = seq(0, 2 * pi, length.out = 200)), aes(x = 3.2 + 1.3 * cos(t), y = 2.2 + 1.0 * sin(t)),
-               fill = "#2B5DA8") +
-  annotate("segment", x = 4.4, xend = 4.62, y = 1.15, yend = 3.25, colour = "#7A4A1E", linewidth = 2.4) +
-  annotate("text", x = 3.0, y = 0.75, label = "beaver pond", size = 7 * pt, colour = "grey25") +
-  # three possible outcomes downstream
-  geom_segment(data = out, aes(x = 4.75, xend = 6.0, y = 2.2, yend = y_end, colour = class), linewidth = 1.1, arrow = arrow_s) +
-  geom_text(data = out, aes(x = 6.15, y = y_end, label = lab, colour = class), hjust = 0, size = 8 * pt, fontface = "bold") +
-  # how often, from the Figure 2 model (single sampling)
-  annotate("text", x = c(11.0, 12.7), y = 4.55, label = c("summer", "winter"), size = 7 * pt, colour = "grey25") +
-  geom_text(data = out, aes(x = 11.0, y = y_end, label = summer, colour = class), size = 8 * pt, fontface = "bold") +
-  geom_text(data = out, aes(x = 12.7, y = y_end, label = winter, colour = class), size = 8 * pt, fontface = "bold") +
-  scale_colour_manual(values = cols, guide = "none") +
-  coord_fixed(xlim = c(0, 13.6), ylim = c(0.35, 4.85), expand = FALSE, clip = "off") + theme_void() +
-  labs(title = "Beaver ponds add or remove DOC, case by case") +
-  theme(plot.title = element_text(size = 8.5, face = "bold", hjust = 0.5, margin = margin(b = 2)),
-        plot.margin = margin(5, 6, 4, 6))
+# ---- banner: beaver + causal chain --------------------------------------------------------------
+chain <- tibble(x = c(1.3, 2.75, 4.2, 5.45), lab = c("dams", "slow water", "algae", "DOC ±"),
+                col = c("#E07B00", "#2B6CB0", "#2E8B3E", "#C2185B"))
+p_ban <- ggplot() +
+  annotation_custom(beaver, xmin = -0.05, xmax = 0.75, ymin = -0.6, ymax = 0.6) +
+  geom_label(data = chain, aes(x, 0, label = lab, colour = col), size = 7 * pt, fontface = "bold",
+             label.size = 0.35, label.r = unit(0.12, "lines"), label.padding = unit(0.14, "lines"), fill = "white") +
+  annotate("segment", x = chain$x[-4] + c(0.32, 0.55, 0.32), xend = chain$x[-1] - c(0.55, 0.32, 0.38), y = 0, yend = 0, colour = "grey40",
+           linewidth = 0.4, arrow = arrow(length = unit(0.035, "in"), type = "closed")) +
+  scale_colour_identity() + coord_cartesian(xlim = c(0, 6.1), ylim = c(-0.5, 0.5), expand = FALSE, clip = "off") +
+  theme_void()
+
+# ---- left: posterior DeltaDOC of one sampling ----------------------------------------------------
+sh <- shares |> mutate(season = factor(season, c("winter", "summer")))
+p_den <- pp |> filter(abs(pred) <= 3) |> mutate(season = factor(season, c("winter", "summer"))) |>
+  ggplot(aes(x = pred, y = season)) +
+  stat_slab(aes(fill = after_stat(case_when(x < -0.5 ~ "sink", x > 0.5 ~ "source", TRUE ~ "none"))),
+            adjust = 0.8, height = 1.5, show.legend = FALSE) +
+  geom_vline(xintercept = c(-0.5, 0.5), linetype = "22", linewidth = 0.25, colour = "grey30") +
+  geom_text(data = sh, aes(x = -1.95, y = season, label = paste0(round(100 * sink), "%")), colour = "coral3",
+            size = 6.5 * pt, fontface = "bold", hjust = 0, vjust = -0.5) +
+  geom_text(data = sh, aes(x = 1.95, y = season, label = paste0(round(100 * source), "%")), colour = "#2B7BB9",
+            size = 6.5 * pt, fontface = "bold", hjust = 1, vjust = -0.5) +
+  scale_fill_manual(values = pal) + scale_x_continuous(breaks = c(-1, 0, 1)) +
+  coord_cartesian(xlim = c(-2, 2)) + labs(x = expression(Delta * "DOC (mg/L)"), y = NULL) +
+  theme_minimal(base_size = 6.5) +
+  theme(panel.grid = element_blank(), axis.text = element_text(size = 6.5, colour = "grey20"),
+        axis.title.x = element_text(size = 6.5, margin = margin(t = 1)), plot.margin = margin(0, 2, 0, 0))
+
+# ---- right: map of the 158 streams, summer outcome -----------------------------------------------
+p_map <- ggplot() +
+  geom_spatvector(data = ch, fill = "grey93", colour = "grey55", linewidth = 0.2) +
+  geom_point(data = arrange(streams, desc(class == "none")), aes(lon, lat, colour = class), size = 0.55, alpha = 0.95) +
+  scale_colour_manual(values = c(source = "#2B7BB9", sink = "coral2", none = "grey60"),
+                      breaks = c("source", "sink"), labels = c("adds DOC", "removes DOC"), name = NULL) +
+  theme_void(base_size = 6.5) +
+  theme(legend.position = "bottom", legend.text = element_text(size = 6.5), legend.key.size = unit(0.08, "in"),
+        legend.margin = margin(0, 0, 0, 0), legend.box.margin = margin(-4, 0, 0, 0), plot.margin = margin(0, 0, 0, 2)) +
+  guides(colour = guide_legend(override.aes = list(size = 1.4)))
+
+# ---- assemble --------------------------------------------------------------------------------------
+toc <- (p_ban / (p_den | p_map) + plot_layout(heights = c(0.42, 1))) +
+  plot_annotation(caption = "Same dams, opposite outcomes: ponds add or remove DOC",
+                  subtitle = "Beaver illustration © Sarah Edmonds Illustration",
+                  theme = theme(plot.caption = element_text(size = 7, face = "bold", hjust = 0.5, margin = margin(t = 2)),
+                                plot.subtitle = element_text(size = 6, colour = "grey40", hjust = 1, margin = margin(b = 0)),
+                                plot.margin = margin(2, 4, 2, 4), plot.background = element_rect(fill = "white", colour = NA)))
 ggsave(here("overleaf", "figures", "media", "toc_graphic.tif"), toc, width = 3.25, height = 1.75, units = "in",
        dpi = 300, compression = "lzw", bg = "white")
 ggsave(here("overleaf", "figures", "media", "toc_graphic.png"), toc, width = 3.25, height = 1.75, units = "in",
