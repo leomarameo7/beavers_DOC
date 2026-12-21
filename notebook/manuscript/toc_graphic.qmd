@@ -246,3 +246,62 @@ v4 <- v4 + plot_annotation(caption = "Same dams, opposite DOC outcomes",
   theme = theme(plot.caption = element_text(size = s_big, face = "bold", hjust = 0.5, margin = margin(t = 2)), plot.margin = margin(3, 3, 2, 3)))
 save_toc(v4, here("notebook", "manuscript", "toc_options", "toc_v4.png")); v4
 ```
+
+## Version 5 — title banner · key numbers · project illustration · curves
+
+Version 4 with a title banner and a column of key numbers (as in graphical abstracts that lead with quantities): share of single samplings in which a pond adds or removes DOC (Figure 2, summer) and the summer pond effect relative to the seasonal DOC rise (Figure 4a).
+
+```{r v5}
+#| fig-width: 3.25
+#| fig-height: 1.75
+#| fig-dpi: 300
+# key numbers (from the posteriors above)
+kn <- tibble(y = c(4, 3, 2, 1),
+             big = c("180", paste0("▲ ", round(100 * p_add), "%"), paste0("▼ ", round(100 * p_rem), "%"),
+                     paste0("+", round(100 * median(medR$R[medR$season == "summer"])), "%")),
+             small = c("streams", "add DOC", "remove DOC", "summer DOC rise"),
+             col = c("grey15", "#2B7BB9", "coral3", "#2B7BB9"))
+p_num <- ggplot(kn) +
+  geom_text(aes(x = 0, y = y + 0.12, label = big, colour = col), hjust = 0, size = 9 * pt, fontface = "bold") +
+  geom_text(aes(x = 0, y = y - 0.3, label = small), hjust = 0, size = 6 * pt, colour = "grey30") +
+  scale_colour_identity() + coord_cartesian(xlim = c(0, 1), ylim = c(0.5, 4.5), expand = FALSE, clip = "off") +
+  theme_void() + theme(plot.margin = margin(0, 0, 0, 2))
+ill <- sfsf[55:418, 1:462, ]; W <- dim(ill)[2]; H <- dim(ill)[1]          # illustration in pixel coordinates
+p_ill <- ggplot() + annotation_raster(ill, xmin = 0, xmax = W, ymin = 0, ymax = H, interpolate = TRUE) +
+  annotate("text", x = 0.02 * W, y = 1.02 * H, hjust = 0, label = "Upstream", size = s_txt * pt, colour = "grey15") +
+  annotate("text", x = 0.62 * W, y = 0.93 * H, label = "Beaver pond", size = s_txt * pt, colour = "grey15") +
+  annotate("label", x = 0.80 * W, y = 0.285 * H, label = "Beaver\ndam", size = s_txt * pt, colour = "grey15", lineheight = 0.85,
+           fill = "white", linewidth = 0, label.padding = unit(0.12, "lines")) +
+  annotate("text", x = 0.70 * W, y = -0.04 * H, label = "Downstream", size = s_txt * pt, colour = "grey15") +
+  coord_fixed(xlim = c(0, W), ylim = c(-0.08 * H, 1.06 * H), expand = FALSE, clip = "off") + theme_void() +
+  theme(plot.margin = margin(0, 2, 0, 2))
+p_cur <- ggplot(obs, aes(DOC_input, d_clip)) +
+  geom_point(aes(colour = class), size = 0.4, alpha = 0.75, show.legend = FALSE) +
+  geom_hline(yintercept = 0, linetype = "22", linewidth = 0.45, colour = "grey35") +
+  geom_ribbon(data = band, aes(x = u, ymin = lo, ymax = hi), inherit.aes = FALSE, fill = "grey20", alpha = 0.18) +
+  geom_line(data = band, aes(x = u, y = mean), inherit.aes = FALSE, colour = "grey10", linewidth = 0.6) +
+  annotate("text", x = 7.9, y = 0.3, label = "no beaver", hjust = 1, size = s_txt * pt, colour = "grey35") +
+  annotate("text", x = 7.9, y = -0.62, label = "beaver", hjust = 1, size = s_txt * pt, colour = "grey10", fontface = "bold") +
+  scale_colour_manual(values = c(source = "#3B9AD1", sink = "coral", none = "grey70")) +
+  scale_x_continuous(breaks = c(0, 4, 8)) + scale_y_continuous(breaks = c(-2, 0, 2)) +
+  coord_cartesian(xlim = c(0, 8), ylim = c(-2.1, 2.1), expand = FALSE) +
+  labs(x = "upstream DOC (mg/L)", y = expression(Delta * "DOC (mg/L)")) + theme_minimal(base_size = s_txt) +
+  theme(panel.grid = element_blank(), axis.text = element_text(size = s_txt, colour = "grey30"),
+        axis.title = element_text(size = s_txt, colour = "grey30"), axis.line = element_line(colour = "grey50", linewidth = 0.3),
+        plot.margin = margin(0, 2, 0, 3))
+v5 <- (p_num | p_ill | p_cur) + plot_layout(widths = c(0.62, 1.25, 1.15)) +
+  plot_annotation(title = "Beaver ponds are DOC control points",
+                  theme = theme(plot.title = element_text(size = 9, face = "bold", hjust = 0.5, colour = "white",
+                                                          margin = margin(2, 0, 3, 0)),
+                                plot.title.position = "plot",
+                                plot.background = element_rect(fill = "white", colour = NA), plot.margin = margin(0, 3, 3, 3)))
+# title banner: a coloured band behind the title
+v5 <- patchwork::wrap_elements(full = v5) +
+  theme(plot.background = element_rect(fill = "white", colour = NA))
+banner <- ggplot() + annotate("rect", xmin = 0, xmax = 1, ymin = 0, ymax = 1, fill = "#2B6CB0") +
+  annotate("text", x = 0.5, y = 0.5, label = "Beaver ponds are DOC control points", size = 9 * pt, fontface = "bold", colour = "white") +
+  coord_cartesian(xlim = c(0, 1), ylim = c(0, 1), expand = FALSE) + theme_void()
+v5 <- banner / ((p_num | p_ill | p_cur) + plot_layout(widths = c(0.66, 1.42, 1.0))) + plot_layout(heights = c(0.15, 1)) &
+  theme(plot.background = element_rect(fill = "white", colour = NA))
+save_toc(v5, here("notebook", "manuscript", "toc_options", "toc_v5.png")); v5
+```
