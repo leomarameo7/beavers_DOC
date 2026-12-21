@@ -22,6 +22,8 @@
 \renewcommand*{\acs@author@fnsymbol@symbol}[1]{\ifcase #1 *\else\number#1\fi}
 % ... and set as superscripts in the affiliation list too (achemso prints them full size there)
 \patchcmd{\acs@address@list@auxii}{\acs@author@fnsymbol{\acs@affil@marker@cnt}}{\textsuperscript{\acs@author@fnsymbol{\acs@affil@marker@cnt}}}{}{}
+% The * after the corresponding author points to the e-mail line
+\patchcmd{\acs@contact@details}{E-mail:}{\textsuperscript{*}Corresponding author. E-mail:}{}{}
 \makeatother
 
 \title{Beaver engineering creates intense, context-dependent dissolved organic carbon control points in streams}
@@ -84,6 +86,7 @@
 \centering\fbox{\parbox[c][1.5in][c]{3.0in}{\centering TOC GRAPHIC PLACEHOLDER\\(replace before submission)}}
 \end{tocentry}
 
+\clearpage   % abstract on its own page, after the title/author/affiliation page
 \begin{abstract}
 Beavers are returning to European rivers, yet we do not know how their dams change dissolved organic carbon (DOC), the carbon that fuels aquatic food webs and forms harmful byproducts with disinfectants in drinking-water treatment. Earlier studies, mostly at single sites, disagreed on whether beaver ponds add or remove DOC. We sampled water upstream and downstream of beaver ponds in 180 Swiss streams in winter and summer, and used causal Bayesian modelling to ask when and why ponds change DOC. The mean change was 0.14 mg/L in summer and 0.00 mg/L in winter, below the 0.5 mg/L we considered ecologically relevant, but 12--16\% of samplings showed an increase and 9--12\% a decrease larger than this. More dams increased water residence time, longer residence time increased phytoplankton abundance, and more phytoplankton increased downstream DOC. In summer, beaver ponds added DOC equal to 21\% of the seasonal DOC budget that streams receive from upstream; in winter, no net change. Beaver ponds therefore act as control points that add or remove DOC depending on local conditions, not as uniform sources or sinks. This helps managers anticipate where beaver recolonization will alter DOC and water quality.
 \end{abstract}
@@ -196,7 +199,7 @@ conceptualization: Leonardo Capitani, Joshua R. Larsen, Matthew Dennis, Lukas Ha
 The study was funded by ETH Board through the Blue-Green Biodiversity (BGB) Initiative (2021--2024) and by the Swiss Federal Office for the Environment (FOEN). L.C.\ was co-financed by the grant ``SeeWandel-Climate: Modelling the consequences of climate change and neobiota for Lake Constance'' within the framework of the Interreg VI programme ``Alpenrhein-Bodensee-Hochrhein (Germany/Austria/Switzerland/Liechtenstein)'', whose funds are provided by the European Regional Development Fund as well as the Swiss cantons.
 
 \begin{acknowledgement}
-We thank all the volunteers who collected water samples. We thank Marta Reyes, Denise Freudemann and the central laboratory of the Swiss Federal Institute for Aquatic Ecology (Eawag) for subsequent laboratory analysis of DOC concentrations. We thank the ETH Board for financing the study as part of the Blue-\-Green Initiative. Finally, we would like to thank the Federal Office for the Environment FOEN for the financial support of the research project, which was the basis for the selection of beaver territories for this study.
+We thank all the volunteers who collected water samples. We thank Marta Reyes, Denise Freudemann and the central laboratory of the Swiss Federal Institute for Aquatic Ecology (Eawag) for subsequent laboratory analysis of DOC concentrations. We thank the ETH Board for financing the study as part of the Blue-\-Green Initiative. Finally, we would like to thank the Federal Office for the Environment FOEN for the financial support of the research project, which was the basis for the selection of beaver territories for this study. Claude Code was used to support map creation, improve transparency in R coding, and manuscript layout formatting. After using this tool, the corresponding author reviewed and edited the content as needed and all the authors take full responsibility for the published article.
 \end{acknowledgement}
 
 \bibliography{references}
