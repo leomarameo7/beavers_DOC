@@ -31,3 +31,6 @@ overleaf/**/*.toc
 
 # built PDFs (Overleaf rebuilds them)
 overleaf/**/*.pdf
+
+# Cover letter: local only (co-author emails, suggested editors) -- never pushed
+overleaf/cover_letter.tex
