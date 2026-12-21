@@ -13,7 +13,7 @@ format:
     fig-width: 9
     fig-align: center
 bibliography: ../references.bib
-csl: ../ecology-letters.csl
+csl: ../american-chemical-society.csl
 execute:
   echo: true
   message: false

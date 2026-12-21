@@ -9,7 +9,7 @@ figure and what it needs) and the order in which to run things.
 | [`manuscript/`](manuscript) | Quarto documents that draw the figures and compute the numbers of the manuscript and SI. Each figure is written directly to `overleaf/` by the chunk that draws it. |
 | [`fitting/`](fitting) | R scripts that fit the heavy `brms` models and cache their results to `results/`. No figures are drawn here. |
 
-Shared files at the top of `notebook/`: `references.bib` and `ecology-letters.csl` (bibliography and
+Shared files at the top of `notebook/`: `references.bib` and `american-chemical-society.csl` (bibliography and
 citation style used by the notebooks, referenced from their YAML header).
 
 ## `manuscript/`

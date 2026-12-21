@@ -9,7 +9,7 @@ format:
     code-fold: false
     embed-resources: true
 bibliography: ../references.bib
-csl: ../ecology-letters.csl
+csl: ../american-chemical-society.csl
 execute:
   echo: true
   message: false

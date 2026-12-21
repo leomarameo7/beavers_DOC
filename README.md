@@ -41,7 +41,7 @@ notebook/
     connectivity.qmd        SI Figure S10 (alternative model with lateral connectivity)
     concentrations_fit.qmd  per-stream concentration model that Figure 4 builds on
   fitting/              R scripts that fit the heavy brms models and cache their results
-  references.bib, ecology-letters.csl   bibliography and citation style for the notebooks
+  references.bib, american-chemical-society.csl   bibliography and citation style (ACS) for the notebooks
 results/                cached model summaries (*.rds); fitted models go to results/models_fit/ (not tracked)
 overleaf/               LaTeX sources: main.tex, supplementary/supporting_information.tex and the
                         figures they include (figures/media/, supplementary/figures/media/)
